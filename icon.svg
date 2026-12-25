@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="آية">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#1A253A" />
+      <stop offset="100%" stop-color="#0B101B" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0D99C" />
+      <stop offset="50%" stop-color="#D8B46C" />
+      <stop offset="100%" stop-color="#B88E45" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="30" fill="url(#bg)" />
+  <rect x="6" y="6" width="116" height="116" rx="25" fill="none" stroke="url(#gold)" stroke-opacity="0.28" stroke-width="1.5" />
+  <path d="M64 98c-1.5 0-2.9-.5-4-1.5C37 77 26 65.5 26 51.2 26 39.8 34.8 31 45.8 31c6.6 0 12.6 3.2 18.2 9.4C69.6 34.2 75.6 31 82.2 31 93.2 31 102 39.8 102 51.2 102 65.5 91 77 68 96.5c-1.1 1-2.5 1.5-4 1.5z" fill="url(#gold)" />
+  <circle cx="94" cy="30" r="2.6" fill="#F5E6BE" opacity="0.9" />
+  <circle cx="34" cy="86" r="1.8" fill="#F5E6BE" opacity="0.6" />
+</svg>

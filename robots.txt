@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://000mohammedsalh-svg.github.io/aya-birthday/sitemap.xml

@@ -1,0 +1,19 @@
+{
+  "name": "كم تبقى لعيد ميلاد آية؟",
+  "short_name": "عيد ميلاد آية",
+  "description": "عدّاد تنازلي هادئ وأنيق إلى ٢١ آب بتوقيت بغداد والموصل مع عبارة حب يومية مهداة إلى آية من محمد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B101B",
+  "theme_color": "#0B101B",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

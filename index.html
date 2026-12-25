@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="midnight" data-font="amiri">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كم تبقى لعيد ميلاد آية؟</title>
+  <meta name="description" content="عدّاد تنازلي أنيق إلى عيد ميلاد آية في ٢١ آب بتوقيت بغداد والموصل، مع عبارة حبّ يومية متجدّدة مهداة من محمد." />
+  <meta name="theme-color" content="#0B101B" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://000mohammedsalh-svg.github.io/aya-birthday/" />
+
+  <!-- بطاقة المعاينة عند مشاركة الرابط -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_IQ" />
+  <meta property="og:url" content="https://000mohammedsalh-svg.github.io/aya-birthday/" />
+  <meta property="og:title" content="كم تبقى لعيد ميلاد آية؟" />
+  <meta property="og:description" content="عدّاد تنازلي هادئ إلى ٢١ آب بتوقيت بغداد والموصل مع عبارة حبّ تتغيّر كل يوم — من محمد إلى حبيبة قلبه آية." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="كم تبقى لعيد ميلاد آية؟" />
+  <meta name="twitter:description" content="عدّاد تنازلي هادئ إلى ٢١ آب بتوقيت بغداد والموصل مع عبارة حبّ تتغيّر كل يوم." />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "كم تبقى لعيد ميلاد آية؟",
+    "url": "https://000mohammedsalh-svg.github.io/aya-birthday/",
+    "inLanguage": "ar",
+    "description": "عدّاد تنازلي إلى عيد ميلاد آية في ٢١ آب بتوقيت بغداد والموصل مع عبارة حبّ يومية متجدّدة من محمد."
+  }
+  </script>
+
+  <!-- الأيقونة وإعدادات التثبيت على الهاتف -->
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- الخطوط العربية المختارة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Marhey:wght@400;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- طبقات الخلفية الهادئة -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- شريط المعاينة (يظهر فقط عند إضافة ?preview=birthday للرابط) -->
+  <div id="preview-banner" class="preview-banner" hidden>
+    <span>وضع المعاينة المسبقة ليوم ٢١ آب</span>
+    <a id="exit-preview-link" href="./" class="preview-exit-btn">العودة للعدّاد</a>
+  </div>
+
+  <!-- زر فتح لوحة تخصيص المظهر -->
+  <button
+    id="settings-toggle"
+    class="settings-toggle"
+    type="button"
+    aria-label="تخصيص المظهر"
+    aria-expanded="false"
+    aria-controls="settings-drawer"
+    title="تخصيص المظهر"
+  >
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.2" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  </button>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="page-shell">
+    <!-- ==================== وضع العدّاد التنازلي ==================== -->
+    <section id="countdown-view" class="view-section" aria-live="off">
+      <header class="hero">
+        <h1 id="main-title" class="main-title">كم تبقى لعيد ميلاد آية؟</h1>
+        <div class="title-ornament" aria-hidden="true">
+          <span class="ornament-line"></span>
+          <span class="ornament-diamond"></span>
+          <span class="ornament-line"></span>
+        </div>
+        <p id="main-subtitle" class="main-subtitle">٢١ آب · بتوقيت بغداد والموصل</p>
+      </header>
+
+      <!-- العدّاد الكبير والواضح -->
+      <div class="countdown-stage" aria-label="الوقت المتبقي لعيد ميلاد آية">
+        <div class="countdown-grid">
+          <article class="time-cell" data-unit="months">
+            <span id="val-months" class="time-value" aria-live="polite">00</span>
+            <span id="lbl-months" class="time-label">أشهر</span>
+          </article>
+          <article class="time-cell" data-unit="weeks">
+            <span id="val-weeks" class="time-value" aria-live="polite">00</span>
+            <span id="lbl-weeks" class="time-label">أسابيع</span>
+          </article>
+          <article class="time-cell" data-unit="days">
+            <span id="val-days" class="time-value" aria-live="polite">00</span>
+            <span id="lbl-days" class="time-label">أيام</span>
+          </article>
+          <article class="time-cell" data-unit="hours">
+            <span id="val-hours" class="time-value" aria-live="polite">00</span>
+            <span id="lbl-hours" class="time-label">ساعات</span>
+          </article>
+          <article class="time-cell" data-unit="minutes">
+            <span id="val-minutes" class="time-value" aria-live="polite">00</span>
+            <span id="lbl-minutes" class="time-label">دقائق</span>
+          </article>
+          <article class="time-cell" data-unit="seconds">
+            <span id="val-seconds" class="time-value" aria-live="polite">00</span>
+            <span id="lbl-seconds" class="time-label">ثوانٍ</span>
+          </article>
+        </div>
+
+        <!-- شريط التقدم السنوي الهادئ -->
+        <div class="year-progress" aria-hidden="true">
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <span id="progress-label" class="progress-label"></span>
+        </div>
+      </div>
+
+      <!-- عبارة الحب اليومية البارزة -->
+      <section class="quote-section" aria-label="عبارة الحب اليومية">
+        <div class="quote-frame">
+          <span class="quote-mark quote-mark-open" aria-hidden="true">«</span>
+          <p id="daily-quote" class="daily-quote"></p>
+          <span class="quote-mark quote-mark-close" aria-hidden="true">»</span>
+        </div>
+        <div class="quote-meta">
+          <span id="quote-date" class="quote-date"></span>
+          <span class="meta-dot" aria-hidden="true">·</span>
+          <button id="copy-quote-btn" class="copy-quote-btn" type="button" aria-label="نسخ عبارة اليوم">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span>نسخ العبارة</span>
+          </button>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== وضع احتفالية عيد الميلاد (٢١ آب) ==================== -->
+    <section id="birthday-view" class="view-section birthday-view" hidden aria-label="تهنئة عيد ميلاد آية">
+      <header class="hero birthday-hero">
+        <div class="birthday-crown" aria-hidden="true">
+          <svg viewBox="0 0 64 40" width="44" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 32L4 12l16 10L32 6l12 16 16-10-4 20H8z" />
+            <circle cx="32" cy="6" r="2.2" fill="currentColor" stroke="none" />
+            <circle cx="4" cy="12" r="1.8" fill="currentColor" stroke="none" />
+            <circle cx="60" cy="12" r="1.8" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <h1 id="bday-headline" class="main-title birthday-title">كل عامٍ وأنتِ بخير يا آية</h1>
+        <div class="title-ornament" aria-hidden="true">
+          <span class="ornament-line"></span>
+          <span class="ornament-diamond"></span>
+          <span class="ornament-line"></span>
+        </div>
+        <p id="bday-subtitle" class="main-subtitle birthday-subtitle">٢١ آب · يوم ميلاد حبيبة قلبي وزوجتي وشريكة حياتي</p>
+      </header>
+
+      <!-- ظرف الرسالة التفاعلي -->
+      <div class="letter-stage">
+        <button id="envelope-btn" class="envelope-card" type="button" aria-expanded="false" aria-controls="bday-letter">
+          <div class="envelope-flap" aria-hidden="true"></div>
+          <div class="wax-seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+              <path d="M12 20.5c-.4 0-.8-.15-1.1-.43C4.8 14.5 2 11.4 2 7.8 2 4.8 4.4 2.5 7.3 2.5c1.7 0 3.3.8 4.7 2.4 1.4-1.6 3-2.4 4.7-2.4C19.6 2.5 22 4.8 22 7.8c0 3.6-2.8 6.7-8.9 12.27-.3.28-.7.43-1.1.43z" />
+            </svg>
+          </div>
+          <span id="envelope-hint" class="envelope-hint">اضغطي لفتح رسالتك من محمد</span>
+        </button>
+
+        <article id="bday-letter" class="letter-paper" hidden>
+          <p id="letter-kicker" class="letter-kicker">رسالة إلى قلب آية</p>
+          <div id="letter-body" class="letter-body"></div>
+          <div class="letter-signature">
+            <span id="sig-prefix" class="sig-prefix"></span>
+            <span id="sig-name" class="sig-name"></span>
+          </div>
+        </article>
+      </div>
+
+      <!-- الشمعة التفاعلية -->
+      <div class="candle-stage">
+        <button id="candle-btn" class="candle-btn" type="button" aria-label="أطفئي الشمعة وتمنّي أمنية">
+          <div class="candle-assembly" aria-hidden="true">
+            <div class="candle-flame-wrap">
+              <span class="flame-halo"></span>
+              <span class="flame-outer"></span>
+              <span class="flame-inner"></span>
+              <span class="smoke-wisp"></span>
+            </div>
+            <span class="candle-wick"></span>
+            <span class="candle-wax"></span>
+            <span class="candle-holder"></span>
+          </div>
+        </button>
+        <p id="candle-caption" class="candle-caption"></p>
+        <button id="candle-relight-btn" class="candle-relight-btn" type="button" hidden></button>
+      </div>
+    </section>
+
+    <!-- تذييل هادئ -->
+    <footer class="site-footer">
+      <span id="footer-text">صُمّم بحبّ لآية · من محمد</span>
+      <span class="meta-dot" aria-hidden="true">·</span>
+      <span id="live-baghdad-clock" class="live-clock" aria-label="الوقت الحالي في بغداد والموصل"></span>
+    </footer>
+  </main>
+
+  <!-- خلفية شفافة عند فتح لوحة التخصيص -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+  <!-- لوحة تخصيص المظهر (مخفية افتراضياً لتحافظ الصفحة على بساطتها) -->
+  <aside id="settings-drawer" class="settings-drawer" aria-label="تخصيص مظهر الموقع" aria-hidden="true">
+    <div class="drawer-header">
+      <h2 class="drawer-title">تخصيص المظهر</h2>
+      <button id="settings-close" class="drawer-close" type="button" aria-label="إغلاق لوحة التخصيص">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <path d="M18 6L6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-content">
+      <!-- اختيار الألوان / الثيم -->
+      <div class="control-group">
+        <span class="control-label">ألوان الواجهة</span>
+        <div class="theme-grid" role="radiogroup" aria-label="اختيار ألوان الواجهة">
+          <button type="button" class="theme-option" data-theme-choice="midnight" aria-pressed="false">
+            <span class="theme-swatch" style="--sw-bg:#0B101B; --sw-ac:#D8B46C;"></span>
+            <span>ليل ذهبي</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="ivory" aria-pressed="false">
+            <span class="theme-swatch" style="--sw-bg:#FAF5EE; --sw-ac:#A95B62;"></span>
+            <span>عاجي وردي</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="burgundy" aria-pressed="false">
+            <span class="theme-swatch" style="--sw-bg:#1A0D12; --sw-ac:#DFB0A3;"></span>
+            <span>عنابي مخملي</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="emerald" aria-pressed="false">
+            <span class="theme-swatch" style="--sw-bg:#0A1614; --sw-ac:#CFB070;"></span>
+            <span>زمردي هادئ</span>
+          </button>
+          <button type="button" class="theme-option" data-theme-choice="daylight" aria-pressed="false">
+            <span class="theme-swatch" style="--sw-bg:#F2F5F8; --sw-ac:#2C5E73;"></span>
+            <span>سماوي صباحي</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- اختيار نوع الخط -->
+      <div class="control-group">
+        <span class="control-label">نوع الخط</span>
+        <div class="font-grid" role="radiogroup" aria-label="اختيار نوع الخط">
+          <button type="button" class="font-option" data-font-choice="amiri" style="font-family:'Amiri',serif;">أميري</button>
+          <button type="button" class="font-option" data-font-choice="ruqaa" style="font-family:'Aref Ruqaa',serif;">عارف رقعة</button>
+          <button type="button" class="font-option" data-font-choice="cairo" style="font-family:'Cairo',sans-serif;">كايرو</button>
+          <button type="button" class="font-option" data-font-choice="tajawal" style="font-family:'Tajawal',sans-serif;">تجوال</button>
+          <button type="button" class="font-option" data-font-choice="marhey" style="font-family:'Marhey',sans-serif;">مرحي</button>
+        </div>
+      </div>
+
+      <!-- حجم العدّاد -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <label class="control-label" for="countdown-scale-input">حجم العدّاد</label>
+          <span id="countdown-scale-readout" class="control-readout">100%</span>
+        </div>
+        <input id="countdown-scale-input" class="range-input" type="range" min="75" max="125" step="5" value="100" />
+      </div>
+
+      <!-- حجم العبارة -->
+      <div class="control-group">
+        <div class="control-label-row">
+          <label class="control-label" for="quote-scale-input">حجم العبارة</label>
+          <span id="quote-scale-readout" class="control-readout">100%</span>
+        </div>
+        <input id="quote-scale-input" class="range-input" type="range" min="80" max="135" step="5" value="100" />
+      </div>
+
+      <!-- شكل الأرقام -->
+      <div class="control-group">
+        <span class="control-label">شكل الأرقام</span>
+        <div class="segmented-control" role="radiogroup" aria-label="شكل الأرقام">
+          <button type="button" class="seg-option" data-numerals-choice="western">0 1 2 3</button>
+          <button type="button" class="seg-option" data-numerals-choice="arabic">٠ ١ ٢ ٣</button>
+        </div>
+      </div>
+
+      <!-- حركة الخلفية -->
+      <div class="control-group control-inline">
+        <label class="control-label" for="particles-toggle">النجوم والحركة الهادئة</label>
+        <input id="particles-toggle" class="toggle-switch" type="checkbox" checked />
+      </div>
+
+      <p class="drawer-note">تُحفظ اختياراتك في جهازك فقط، ولا تؤثّر على إعدادات بقية الزوار.</p>
+
+      <button id="reset-prefs-btn" class="reset-btn" type="button">إعادة الضبط الافتراضي</button>
+    </div>
+  </aside>
+
+  <!-- إشعار لطيف مؤقت -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script src="./messages.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
