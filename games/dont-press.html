@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="midnight" data-font="amiri">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لا تضغط! · ركن الألعاب</title>
+  <meta name="description" content="لعبة لا تضغط! — لعبة خفيفة ومضحكة تختبر الانتباه وسرعة الاستجابة والذاكرة مع شخصيات متدخلة وفخاخ ذكية وتعمل دون إنترنت." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Marhey:wght@400;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../events.css" />
+  <link rel="stylesheet" href="./games.css" />
+  <link rel="stylesheet" href="./dont-press.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <nav class="subpage-nav" aria-label="التنقل السريع">
+    <a href="../" class="nav-pill-link">العدّاد الرئيسي</a>
+    <a href="./" class="nav-pill-link">ركن الألعاب</a>
+    <a href="./dont-press.html" class="nav-pill-link is-active" aria-current="page">لا تضغط!</a>
+  </nav>
+
+  <main class="dp-shell">
+    <!-- ==================== شاشة البداية واختيار النمط ==================== -->
+    <section id="dp-setup" class="dp-card" aria-label="اختيار نمط لعبة لا تضغط">
+      <header class="dp-header">
+        <h1 class="main-title" style="font-size:clamp(2rem,5vw,3rem);">لا تضغط!</h1>
+        <div class="title-ornament" aria-hidden="true">
+          <span class="ornament-line"></span>
+          <span class="ornament-diamond"></span>
+          <span class="ornament-line"></span>
+        </div>
+        <p class="dp-tagline">لعبة خفيفة تختبر انتباهك وصبرك… بينما تحاول إضحاكك وخداعك بوقاحة محترمة. تذكّر دائماً: <strong>القاعدة الأقدم لها الأولوية</strong>.</p>
+      </header>
+
+      <div class="dp-modes-grid">
+        <article class="dp-mode-card">
+          <div class="dp-mode-head">
+            <h2>نمط الجولات</h2>
+            <span class="dp-mode-icon" aria-hidden="true">🏁</span>
+          </div>
+          <p class="dp-mode-desc">جولات متتابعة (5 تعليمات في كل جولة) تزداد صعوبةً ومرحاً تدريجياً. بعد أي جولة ناجحة يمكنك الانسحاب وحفظ نتيجتك أو المتابعة!</p>
+          <div class="dp-mode-stats" aria-label="سجل نمط الجولات">
+            <div class="dp-stat-cell"><strong id="stat-rounds-best">0</strong><span>الأفضل</span></div>
+            <div class="dp-stat-cell"><strong id="stat-rounds-last">0</strong><span>الآخر</span></div>
+            <div class="dp-stat-cell"><strong id="stat-rounds-attempts">0</strong><span>المحاولات</span></div>
+          </div>
+          <button id="start-rounds-btn" type="button" class="btn btn-primary">ابدأ نمط الجولات</button>
+        </article>
+
+        <article class="dp-mode-card">
+          <div class="dp-mode-head">
+            <h2>غير المحدود</h2>
+            <span class="dp-mode-icon" aria-hidden="true">♾️</span>
+          </div>
+          <p class="dp-mode-desc">تستمر بدون سقف للجولات مع تصاعد الصعوبة والفخاخ والمقاطعات الساخرة حتى تستنفد أخطاءك الثلاثة.</p>
+          <div class="dp-mode-stats" aria-label="سجل النمط غير المحدود">
+            <div class="dp-stat-cell"><strong id="stat-endless-best">0</strong><span>الأفضل</span></div>
+            <div class="dp-stat-cell"><strong id="stat-endless-last">0</strong><span>الآخر</span></div>
+            <div class="dp-stat-cell"><strong id="stat-endless-attempts">0</strong><span>المحاولات</span></div>
+          </div>
+          <button id="start-endless-btn" type="button" class="btn btn-primary">ابدأ غير المحدود</button>
+        </article>
+      </div>
+
+      <div class="dp-setup-footer">
+        <button id="open-settings-btn-setup" type="button" class="btn">⚙️ تخصيص الزر والصوت</button>
+        <a href="./" class="btn">← العودة لركن الألعاب</a>
+      </div>
+
+      <p class="dp-disclaimer">ملاحظة: جميع الرسائل الساخرة داخل اللعبة للضحك فقط — لا تُجمع أي بيانات ولا يُتّصل بأي خادم خارجي.</p>
+    </section>
+
+    <!-- ==================== شاشة اللعب ==================== -->
+    <section id="dp-play" class="dp-card dp-hidden" aria-label="ساحة اللعب">
+      <div class="dp-hud">
+        <div class="dp-hud-chip">
+          <span>النمط</span>
+          <strong id="hud-mode">الجولات</strong>
+        </div>
+        <div class="dp-hud-chip">
+          <span>الجولة / المستوى</span>
+          <strong id="hud-round">1</strong>
+        </div>
+        <div class="dp-hud-chip">
+          <span>النقاط</span>
+          <strong id="hud-score">0</strong>
+        </div>
+        <div class="dp-hud-chip">
+          <span>الأخطاء المتبقية</span>
+          <strong id="hud-lives" class="dp-hearts">❤️❤️❤️</strong>
+        </div>
+      </div>
+
+      <div class="dp-toolbar">
+        <div class="dp-toolbar-group">
+          <button id="open-rules-btn" type="button" class="btn dp-btn-sm">📜 القواعد النشطة (<span id="rules-count">0</span>)</button>
+          <button id="toggle-sound-btn" type="button" class="btn dp-btn-sm">🔊 الصوت</button>
+          <button id="open-settings-btn-play" type="button" class="btn dp-btn-sm">⚙️</button>
+        </div>
+        <button id="quit-btn" type="button" class="btn dp-btn-sm">إنهاء المحاولة</button>
+      </div>
+
+      <div class="dp-stage">
+        <div id="instruction-box" class="dp-instruction-box" role="status" aria-live="polite">
+          <span id="cat-badge" class="dp-cat-badge">بسيطة</span>
+          <span id="rule-tag" class="dp-rule-tag dp-hidden">قاعدة دائمة</span>
+          <p id="instruction-text" class="dp-instruction-text">استعد…</p>
+          <div id="cue-wrap" class="dp-cue-wrap"></div>
+        </div>
+
+        <div class="dp-timer-wrap">
+          <div class="dp-timer-track">
+            <div id="timer-fill" class="dp-timer-fill"></div>
+          </div>
+          <div class="dp-timer-meta">
+            <span id="timer-label">عدّاد الاستجابة</span>
+            <span id="timer-seconds">0.0 ث</span>
+          </div>
+        </div>
+
+        <div class="dp-arena">
+          <div id="actor" class="dp-actor" aria-hidden="true">
+            <div id="actor-bubble" class="dp-actor-bubble"></div>
+            <div id="actor-svg" class="dp-actor-svg"></div>
+          </div>
+
+          <button id="big-btn" type="button" class="dp-big-btn" aria-label="زر الضغط">
+            <span>اضغطني</span>
+            <small id="big-btn-sub">أو لا تفعل…</small>
+          </button>
+        </div>
+
+        <div id="feedback-bar" class="dp-feedback">اضغط إذا طُلب منك، واصمد إذا لم يُطلب!</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- مقاطعة كسر الجدار الرابع (لا تؤثر على النقاط أو الأخطاء) -->
+  <aside id="interruption-toast" class="dp-interruption" role="status" aria-live="polite">
+    <strong>همسة من اللعبة</strong>
+    <span id="interruption-text"></span>
+  </aside>
+
+  <!-- نافذة القواعد النشطة -->
+  <div id="rules-modal" class="dp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+    <div class="dp-modal">
+      <h3 id="rules-modal-title">📜 سجل القواعد النشطة</h3>
+      <p>الأولوية دائماً للقاعدة <strong>الأقدم</strong> التي ظهرت لك. التعليمات المتناقضة الأحدث لا تلغيها!</p>
+      <div id="rules-list" class="dp-rules-list"></div>
+      <div class="dp-modal-actions">
+        <button id="close-rules-btn" type="button" class="btn btn-primary">فهمت، أُكمل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الإعدادات الساخرة -->
+  <div id="settings-modal" class="dp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="dp-modal">
+      <h3 id="settings-modal-title">⚙️ إعدادات لا تغيّر مصيرك</h3>
+      <div id="settings-roast" class="dp-roast-box">تفضل غيّر ما تريد… النتيجة واحدة غالباً.</div>
+
+      <div>
+        <span class="dp-setting-label">لون الزر</span>
+        <div id="color-swatches" class="dp-swatch-row"></div>
+      </div>
+
+      <div>
+        <span class="dp-setting-label">حجم الزر</span>
+        <div id="size-buttons" class="dp-size-row"></div>
+      </div>
+
+      <label class="dp-toggle-row">
+        <span>المؤثرات الصوتية</span>
+        <input id="setting-sound" type="checkbox" checked />
+      </label>
+
+      <label class="dp-toggle-row">
+        <span>تلميح «قاعدة دائمة» في الجولات الأولى</span>
+        <input id="setting-rule-hint" type="checkbox" checked />
+      </label>
+
+      <div class="dp-modal-actions">
+        <button id="close-settings-btn" type="button" class="btn btn-primary">حسناً</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة ما بعد الجولة (نمط الجولات) -->
+  <div id="round-modal" class="dp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="round-modal-title">
+    <div class="dp-modal">
+      <h3 id="round-modal-title">أكملت الجولة!</h3>
+      <p id="round-modal-body"></p>
+      <div class="dp-modal-actions">
+        <button id="continue-round-btn" type="button" class="btn btn-primary">متابعة للجولة التالية</button>
+        <button id="withdraw-btn" type="button" class="btn">الانسحاب وحفظ النتيجة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة نهاية المحاولة / الانسحاب -->
+  <div id="end-modal" class="dp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-modal-title">
+    <div class="dp-modal">
+      <h3 id="end-modal-title">انتهت المحاولة</h3>
+      <p id="end-modal-body"></p>
+      <div class="dp-mode-stats" style="margin:0;">
+        <div class="dp-stat-cell"><strong id="end-score">0</strong><span>نتيجتك</span></div>
+        <div class="dp-stat-cell"><strong id="end-best">0</strong><span>الأفضل</span></div>
+        <div class="dp-stat-cell"><strong id="end-round">1</strong><span>الجولة</span></div>
+      </div>
+      <div class="dp-modal-actions">
+        <button id="retry-btn" type="button" class="btn btn-primary">إعادة المحاولة</button>
+        <button id="back-modes-btn" type="button" class="btn">العودة للأنماط</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./dont-press-data.js"></script>
+  <script src="./dont-press.js"></script>
+</body>
+</html>

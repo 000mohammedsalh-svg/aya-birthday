@@ -2,7 +2,7 @@
  * Service Worker للعمل دون إنترنت (Offline-First PWA)
  * يتيح فتح الصفحة الرئيسية والمناسبات وركن الألعاب ولعبة الدومينو دون اتصال بالإنترنت
  */
-const CACHE_NAME = "aya-hub-offline-v3";
+const CACHE_NAME = "aya-hub-offline-v4";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -27,7 +27,11 @@ const PRECACHE_ASSETS = [
   "./games/domino.html",
   "./games/domino.css",
   "./games/domino-ai.js",
-  "./games/domino.js"
+  "./games/domino.js",
+  "./games/dont-press.html",
+  "./games/dont-press.css",
+  "./games/dont-press-data.js",
+  "./games/dont-press.js"
 ];
 
 self.addEventListener("install", (event) => {
