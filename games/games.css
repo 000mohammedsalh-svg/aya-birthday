@@ -151,10 +151,11 @@
   filter: brightness(1.06);
 }
 
-/* بطاقات اللعبتين (الدومينو والسلم والثعبان فقط) */
+/* بطاقات الألعاب */
 .games-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 680px);
+  justify-content: center;
   gap: 20px;
 }
 
