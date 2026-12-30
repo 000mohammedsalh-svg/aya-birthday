@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="midnight" data-font="amiri">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ركن الألعاب · آية ومحمد</title>
+  <meta name="description" content="ركن الألعاب الخاص: الدومينو الحقيقية والسلم والثعبان ثلاثية الأبعاد مع شخصيتي محمد وآية والعمل دون إنترنت." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Marhey:wght@400;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../events.css" />
+  <link rel="stylesheet" href="./games.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <nav class="subpage-nav" aria-label="التنقل السريع">
+    <a href="../" class="nav-pill-link">العدّاد الرئيسي</a>
+    <a href="../events.html" class="nav-pill-link">المناسبات</a>
+    <a href="./" class="nav-pill-link is-active" aria-current="page">ركن الألعاب</a>
+  </nav>
+
+  <main class="games-shell">
+    <header class="games-header">
+      <h1 class="main-title">ركن الألعاب</h1>
+      <div class="title-ornament" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <span class="ornament-diamond"></span>
+        <span class="ornament-line"></span>
+      </div>
+      <p class="games-subtitle">لعبتان فقط — الدومينو الحقيقية والسلم والثعبان ثلاثية الأبعاد، مع شخصيات مخصصة وحفظ محلي يعمل دون إنترنت.</p>
+      <div class="status-strip">
+        <span id="conn-chip" class="status-chip">
+          <span id="conn-dot" class="status-dot"></span>
+          <span id="conn-text">جارٍ فحص الاتصال…</span>
+        </span>
+        <span id="sync-chip" class="status-chip">
+          <span class="status-dot is-pending"></span>
+          <span id="sync-text">الحفظ محلي (Offline Ready)</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- بطاقة الملف الشخصي والشخصية المختارة -->
+    <section class="profile-banner" aria-label="الملف الشخصي والشخصية المختارة">
+      <div class="profile-identity">
+        <div id="hub-avatar" class="avatar-circle"></div>
+        <div class="profile-info">
+          <h2 id="hub-avatar-name">محمد</h2>
+          <p id="hub-stats-line" class="profile-stats-mini">مباريات الدومينو: 0 · انتصارات: 0 · إنجازات: 0</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;">
+        <a href="./characters.html" class="btn">تخصيص الشخصيات</a>
+      </div>
+    </section>
+
+    <!-- اللعبتان فقط -->
+    <section class="games-grid" aria-label="الألعاب المتاحة">
+      <article class="game-card">
+        <div class="game-card-top">
+          <div class="game-icon-box" aria-hidden="true">🁣</div>
+          <span class="game-badge is-ready">جاهزة · تعمل دون إنترنت</span>
+        </div>
+        <h3>الدومينو</h3>
+        <p>لعبة دومينو حقيقية بمجموعة Double-Six (28 قطعة)، بقواعد السحب والإغلاق الكاملة، وذكاء اصطناعي عادل لا يرى قطعك.</p>
+        <ul class="game-features">
+          <li>لاعبان أو 4 لاعبين بنظام فريقين (Draw &amp; Block).</li>
+          <li>هدف نقاط قابل للتغيير قبل كل مباراة.</li>
+          <li>3 مستويات ذكاء اصطناعي: سهل، متوسط، صعب.</li>
+          <li>تخصيص كامل للقطع والنقاط والتصميم وخلفية الطاولة.</li>
+        </ul>
+        <div class="game-card-actions">
+          <a href="./domino.html" class="btn btn-primary">العب الدومينو الآن</a>
+        </div>
+      </article>
+
+      <article class="game-card">
+        <div class="game-card-top">
+          <div class="game-icon-box" aria-hidden="true">🎲</div>
+          <span class="game-badge">المرحلة الثانية · قيد البناء</span>
+        </div>
+        <h3>السلم والثعبان 3D</h3>
+        <p>تجربة مغامرة ثلاثية الأبعاد (100 خانة) بأسلوب 3D Cartoon على خمسة عوالم: جزيرة الكنز، المملكة السحرية، الفضائية، الغابة الغامضة، وعالم «فاجئني».</p>
+        <ul class="game-features">
+          <li>أساليب لعب: تنافسي، تعاوني، وتنافس متحوّل.</li>
+          <li>أنماط تقديم: قصة كرتونية، تحديات، أو كلاسيكي مطوّر.</li>
+          <li>خانات كنوز وألغاز وبوابات انتقال وأحداث خاصة.</li>
+          <li>شخصياتك المحفوظة جاهزة للاستخدام فور إطلاقها.</li>
+        </ul>
+        <div class="game-card-actions">
+          <a href="./snakes.html" class="btn">استعراض العوالم والتفاصيل</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- أنماط الوصول والغرف -->
+    <h3 class="section-heading">أنماط الوصول والغرف</h3>
+    <section class="rooms-section" aria-label="أنماط الغرف">
+      <article class="room-card">
+        <h4>اللعب الفردي والمحلي</h4>
+        <p>العب ضد الكمبيوتر أو مع شخص آخر على الجهاز نفسه. يعمل بالكامل دون اتصال بالإنترنت.</p>
+        <span class="room-status" style="color:#5CD098;">✓ متاح الآن (Offline)</span>
+      </article>
+      <article class="room-card is-special">
+        <h4>غرفة محمد وآية الدائمة</h4>
+        <p>غرفة خاصة لا تظهر للعامة، تحفظ الشخصيات والإعدادات والسجل والإحصائيات والمقتنيات بشكل محمي تماماً.</p>
+        <span class="room-status">⏳ تحتاج ربط Supabase (المرحلة 3)</span>
+      </article>
+      <article class="room-card">
+        <h4>غرف خاصة برمز دعوة</h4>
+        <p>أنشئ غرفة لا يدخلها إلا من يملك رمز الدعوة، مع دردشة نصية حية متزامنة.</p>
+        <span class="room-status">⏳ تحتاج الإنترنت والخادم (المرحلة 4)</span>
+      </article>
+      <article class="room-card">
+        <h4>غرف عامة للزوار</h4>
+        <p>اللعب مع زوار آخرين عبر الإنترنت بردود جاهزة ورموز تعبيرية محمية.</p>
+        <span class="room-status">⏳ تحتاج الإنترنت والخادم (المرحلة 4)</span>
+      </article>
+    </section>
+
+    <!-- سجل المباريات والإنجازات -->
+    <section id="recent-matches-wrap" class="profile-banner" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <h3 style="margin:0;font-family:var(--font-display);font-size:1.35rem;">آخر المباريات المحفوظة محلياً</h3>
+        <span id="achievements-count" class="status-chip"></span>
+      </div>
+      <div id="recent-matches" style="display:flex;flex-direction:column;gap:8px;font-size:0.9rem;color:var(--ink-muted);"></div>
+    </section>
+  </main>
+
+  <script src="./storage.js"></script>
+  <script src="./hub.js"></script>
+</body>
+</html>

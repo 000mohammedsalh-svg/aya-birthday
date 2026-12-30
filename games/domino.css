@@ -1,0 +1,465 @@
+/* تنسيق لعبة الدومينو — متجاوب مع الهاتف والحاسوب مع تخصيص القطع والطاولة */
+
+.domino-shell {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 16px clamp(10px, 2.5vw, 24px) 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* سمات ألوان القطع */
+.domino-app[data-tile-color="ivory"] { --tile-bg: linear-gradient(155deg, #FFFDF7, #EFE5CE); --tile-edge: #C9B996; --tile-divider: rgba(90, 74, 52, 0.35); }
+.domino-app[data-tile-color="pearl"] { --tile-bg: linear-gradient(155deg, #FFFFFF, #E9EEF2); --tile-edge: #BFCAD3; --tile-divider: rgba(52, 68, 84, 0.32); }
+.domino-app[data-tile-color="walnut"] { --tile-bg: linear-gradient(155deg, #5C3D2E, #3E271C); --tile-edge: #2B1A12; --tile-divider: rgba(235, 206, 158, 0.42); }
+.domino-app[data-tile-color="navy"] { --tile-bg: linear-gradient(155deg, #1E304F, #132037); --tile-edge: #0B1424; --tile-divider: rgba(216, 180, 108, 0.45); }
+.domino-app[data-tile-color="rose"] { --tile-bg: linear-gradient(155deg, #FBF0F2, #E9CDD2); --tile-edge: #CAA0A8; --tile-divider: rgba(120, 62, 74, 0.35); }
+
+/* ألوان النقاط */
+.domino-app[data-pip-color="charcoal"] { --pip-color: #24211E; }
+.domino-app[data-pip-color="gold"] { --pip-color: #D4A94E; }
+.domino-app[data-pip-color="burgundy"] { --pip-color: #7E2634; }
+.domino-app[data-pip-color="navy"] { --pip-color: #1A3A63; }
+.domino-app[data-pip-color="emerald"] { --pip-color: #19614C; }
+
+/* تصميم الطاولة */
+.domino-app[data-table="felt"] { --table-bg: radial-gradient(ellipse at 50% 45%, #1E5A46, #0F3528); --table-border: rgba(216, 180, 108, 0.34); }
+.domino-app[data-table="midnight"] { --table-bg: radial-gradient(ellipse at 50% 45%, #1B2942, #0D1524); --table-border: rgba(216, 180, 108, 0.28); }
+.domino-app[data-table="walnut"] { --table-bg: radial-gradient(ellipse at 50% 45%, #5A3A28, #2F1D13); --table-border: rgba(235, 198, 134, 0.3); }
+.domino-app[data-table="burgundy"] { --table-bg: radial-gradient(ellipse at 50% 45%, #521F2B, #290E15); --table-border: rgba(223, 176, 163, 0.3); }
+.domino-app[data-table="sand"] { --table-bg: radial-gradient(ellipse at 50% 45%, #EFE6D5, #D9CAAF); --table-border: rgba(112, 86, 56, 0.28); }
+
+/* شاشة الإعداد قبل بدء المباراة */
+.setup-panel {
+  width: min(760px, 100%);
+  margin: 10px auto;
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: 24px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  box-shadow: var(--shadow), inset 0 1px 0 var(--surface-highlight);
+  backdrop-filter: blur(16px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.setup-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.setup-field select,
+.setup-field input[type="number"] {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--surface-border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+/* شريط النتائج والأدوار العلوي */
+.hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(14px);
+}
+
+.scores-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-pill {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--surface-border);
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.score-pill.is-turn {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.hud-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-btn {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--surface-border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.hud-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* منطقة الطاولة الرئيسية */
+.board-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 14px;
+  align-items: start;
+}
+
+.table-surface {
+  position: relative;
+  min-height: clamp(290px, 46vh, 430px);
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--table-bg);
+  border: 2px solid var(--table-border);
+  box-shadow: inset 0 10px 30px rgba(0, 0, 0, 0.28), var(--shadow);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.opponents-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.opp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F7F2E8;
+  font-size: 0.82rem;
+}
+
+.opp-badge.is-turn {
+  border-color: var(--accent);
+  background: rgba(0, 0, 0, 0.56);
+}
+
+/* سلسلة القطع على الطاولة */
+.chain-area {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 6px;
+  padding: 12px 6px;
+  min-height: 150px;
+  direction: ltr;
+}
+
+.chain-placeholder {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.96rem;
+  direction: rtl;
+  text-align: center;
+}
+
+.domino-app[data-table="sand"] .chain-placeholder {
+  color: rgba(45, 34, 24, 0.78);
+}
+
+.end-marker {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+/* رسم قطعة الدومينو الحقيقية بالـ CSS Grid */
+.d-tile {
+  position: relative;
+  display: inline-grid;
+  background: var(--tile-bg);
+  border: 1.5px solid var(--tile-edge);
+  border-radius: 8px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  padding: 3px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  direction: ltr;
+}
+
+.domino-app[data-tile-style="rounded"] .d-tile { border-radius: 13px; }
+.domino-app[data-tile-style="luxury"] .d-tile { border-color: var(--accent); border-width: 1.8px; }
+
+.d-tile.is-horizontal {
+  grid-template-columns: 1fr 2px 1fr;
+  width: 68px;
+  height: 36px;
+}
+
+.d-tile.is-vertical {
+  grid-template-rows: 1fr 2px 1fr;
+  width: 40px;
+  height: 76px;
+}
+
+.d-tile.in-hand {
+  width: 50px;
+  height: 94px;
+  cursor: pointer;
+}
+
+.d-tile.in-hand.is-playable {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), 0 6px 14px rgba(0, 0, 0, 0.38);
+}
+
+.d-tile.in-hand.is-playable:hover {
+  transform: translateY(-8px);
+}
+
+.d-tile.in-hand.is-selected {
+  transform: translateY(-12px);
+  box-shadow: 0 0 0 3px var(--accent), 0 10px 20px rgba(0, 0, 0, 0.45);
+}
+
+.d-tile.in-hand:not(.is-playable) {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.d-divider {
+  background: var(--tile-divider);
+  border-radius: 2px;
+}
+
+.d-half {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  padding: 2px;
+}
+
+.pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pip-color);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+.d-tile.in-hand .pip {
+  width: 7px;
+  height: 7px;
+}
+
+/* أزرار اختيار الطرف + السحب + التمرير */
+.table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.status-banner {
+  text-align: center;
+  font-size: 0.92rem;
+  color: #FAF5EB;
+  background: rgba(0, 0, 0, 0.32);
+  padding: 7px 14px;
+  border-radius: 999px;
+  align-self: center;
+}
+
+/* يد اللاعب */
+.hand-panel {
+  padding: 14px 12px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hand-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.88rem;
+  color: var(--ink-muted);
+}
+
+.hand-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 98px;
+}
+
+/* الشريط الجانبي: سجل الجولة + الدردشة المحلية */
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.side-card {
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.side-card h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+}
+
+.log-list {
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.chat-note {
+  font-size: 0.74rem;
+  color: var(--ink-subtle);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.chat-msgs {
+  max-height: 120px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.chat-bubble {
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--surface-border);
+}
+
+.emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.emoji-btn {
+  border: 1px solid var(--surface-border);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+
+.emoji-btn:hover { border-color: var(--accent); }
+
+/* ستارة خصوصية التمرير في اللعب المحلي */
+.overlay-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 12, 20, 0.82);
+  backdrop-filter: blur(10px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.modal-card {
+  width: min(460px, 100%);
+  padding: 28px 24px;
+  border-radius: 24px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent);
+  box-shadow: var(--shadow);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-card h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  color: var(--accent);
+}
+
+/* استجابة الهاتف */
+@media (max-width: 960px) {
+  .board-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .d-tile.is-horizontal { width: 56px; height: 30px; }
+  .d-tile.is-vertical { width: 32px; height: 60px; }
+  .pip { width: 5px; height: 5px; }
+  .d-tile.in-hand { width: 44px; height: 84px; }
+  .d-tile.in-hand .pip { width: 6px; height: 6px; }
+}

@@ -733,6 +733,15 @@
   setupCopyQuote();
   applyPrefs();
 
+  // إخفاء شريط التنقل عند تفعيل شريط المعاينة المسبقة
+  const homeQuickNav = document.getElementById("home-quick-nav");
+  if (homeQuickNav && isPreviewBirthday) homeQuickNav.hidden = true;
+
+  // تسجيل Service Worker للعمل دون إنترنت (Offline PWA)
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+
   // تحديث متزامن كل ثانية بدقة عالية
   setInterval(tick, 1000);
 })();

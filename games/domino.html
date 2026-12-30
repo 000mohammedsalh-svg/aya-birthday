@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="midnight" data-font="amiri">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الدومينو · ركن الألعاب</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+  <link rel="manifest" href="../manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Marhey:wght@400;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../events.css" />
+  <link rel="stylesheet" href="./games.css" />
+  <link rel="stylesheet" href="./domino.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <nav class="subpage-nav" aria-label="التنقل السريع">
+    <a href="../" class="nav-pill-link">العدّاد الرئيسي</a>
+    <a href="./" class="nav-pill-link">ركن الألعاب</a>
+    <a href="./domino.html" class="nav-pill-link is-active" aria-current="page">الدومينو</a>
+  </nav>
+
+  <main id="domino-app" class="domino-shell domino-app" data-tile-color="ivory" data-pip-color="charcoal" data-tile-style="classic" data-table="felt">
+    <!-- ==================== شاشة إعداد المباراة ==================== -->
+    <section id="setup-panel" class="setup-panel" aria-label="إعدادات مباراة الدومينو">
+      <div style="text-align:center;">
+        <h1 class="main-title" style="font-size:clamp(1.8rem,4vw,2.6rem);">الدومينو (Double-Six)</h1>
+        <p class="games-subtitle" style="margin:6px auto 0;">28 قطعة · قواعد أصلية · تعمل دون إنترنت 100%</p>
+      </div>
+
+      <div class="setup-grid">
+        <label class="setup-field">
+          نمط اللعب
+          <select id="opt-play-type">
+            <option value="ai">فردي ضد الكمبيوتر (Offline)</option>
+            <option value="local">محلي على نفس الجهاز (تمرير الجهاز)</option>
+          </select>
+        </label>
+
+        <label class="setup-field">
+          قاعدة الدومينو
+          <select id="opt-mode">
+            <option value="draw">Draw (مع السحب)</option>
+            <option value="block">Block (إغلاق بدون سحب)</option>
+          </select>
+        </label>
+
+        <label class="setup-field">
+          عدد اللاعبين
+          <select id="opt-players">
+            <option value="2">لاعبان (7 قطع لكل لاعب)</option>
+            <option value="4">4 لاعبين (فريقان)</option>
+          </select>
+        </label>
+
+        <label class="setup-field">
+          مستوى الكمبيوتر
+          <select id="opt-difficulty">
+            <option value="easy">سهل</option>
+            <option value="medium" selected>متوسط</option>
+            <option value="hard">صعب (عادل — لا يرى قطعك)</option>
+          </select>
+        </label>
+
+        <label class="setup-field">
+          هدف النقاط (قابل للتغيير)
+          <input id="opt-target" type="number" min="20" max="500" step="10" value="100" />
+        </label>
+      </div>
+
+      <details style="border:1px solid var(--surface-border);border-radius:14px;padding:12px 14px;background:var(--bg-elevated);">
+        <summary style="cursor:pointer;font-weight:700;">تخصيص القطع والطاولة (بصري فقط — يُحفظ محلياً)</summary>
+        <div class="setup-grid" style="margin-top:14px;">
+          <label class="setup-field">
+            لون القطع
+            <select id="pref-tile-color">
+              <option value="ivory">عاجي كلاسيكي</option>
+              <option value="pearl">أبيض لؤلؤي</option>
+              <option value="walnut">خشب جوزي داكن</option>
+              <option value="navy">كحلي ليلي</option>
+              <option value="rose">وردي ناعم</option>
+            </select>
+          </label>
+          <label class="setup-field">
+            لون النقاط
+            <select id="pref-pip-color">
+              <option value="charcoal">أسود فحمي</option>
+              <option value="gold">ذهبي</option>
+              <option value="burgundy">عنابي</option>
+              <option value="navy">أزرق بحري</option>
+              <option value="emerald">زمردي</option>
+            </select>
+          </label>
+          <label class="setup-field">
+            تصميم القطع
+            <select id="pref-tile-style">
+              <option value="classic">كلاسيكي</option>
+              <option value="rounded">دائري ناعم</option>
+              <option value="luxury">فاخر بإطار ذهبي</option>
+            </select>
+          </label>
+          <label class="setup-field">
+            مظهر الطاولة
+            <select id="pref-table">
+              <option value="felt">أخضر مخملي</option>
+              <option value="midnight">كحلي ليلي</option>
+              <option value="walnut">خشب جوزي</option>
+              <option value="burgundy">عنابي ملكي</option>
+              <option value="sand">رملي فاتح</option>
+            </select>
+          </label>
+        </div>
+      </details>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+        <button id="start-match-btn" type="button" class="btn btn-primary" style="min-width:210px;">ابدأ المباراة</button>
+        <button id="sound-toggle-setup" type="button" class="btn">الصوت: مفعّل</button>
+      </div>
+      <p style="margin:0;text-align:center;font-size:0.82rem;color:var(--ink-subtle);">
+        الغرف العامة والخاصة وغرفة محمد وآية الدائمة عبر الإنترنت ستُفعّل في المرحلة الثالثة/الرابعة بعد ربط الخادم (Supabase).
+      </p>
+    </section>
+
+    <!-- ==================== شاشة اللعب النشطة ==================== -->
+    <section id="game-panel" hidden>
+      <header class="hud-bar">
+        <div id="scores-group" class="scores-group" aria-live="polite"></div>
+        <div class="hud-actions">
+          <span id="meta-badge" class="score-pill"></span>
+          <button id="sound-toggle-game" type="button" class="hud-btn">🔊 الصوت</button>
+          <button id="chat-toggle-btn" type="button" class="hud-btn">💬 الدردشة</button>
+          <button id="new-setup-btn" type="button" class="hud-btn">مباراة جديدة</button>
+        </div>
+      </header>
+
+      <div class="board-layout">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <div class="table-surface">
+            <div id="opponents-row" class="opponents-row"></div>
+            <div id="chain-area" class="chain-area" aria-label="سلسلة قطع الدومينو على الطاولة"></div>
+            <div class="table-controls">
+              <button id="place-left-btn" type="button" class="btn btn-primary" hidden>ضعها في اليسار</button>
+              <button id="place-right-btn" type="button" class="btn btn-primary" hidden>ضعها في اليمين</button>
+              <button id="draw-btn" type="button" class="btn btn-primary" hidden>اسحب قطعة</button>
+              <button id="pass-btn" type="button" class="btn" hidden>تمرير الدور</button>
+            </div>
+            <div id="status-banner" class="status-banner" role="status" aria-live="polite"></div>
+          </div>
+
+          <section class="hand-panel" aria-label="قطعك">
+            <div class="hand-header">
+              <strong id="hand-owner-label">قطعك</strong>
+              <span id="hand-pip-count"></span>
+            </div>
+            <div id="hand-tiles" class="hand-tiles"></div>
+          </section>
+        </div>
+
+        <aside class="side-panel">
+          <section class="side-card">
+            <h3>سجل الجولة</h3>
+            <div id="log-list" class="log-list"></div>
+          </section>
+
+          <section id="chat-card" class="side-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <h3>ردود سريعة</h3>
+              <button id="chat-mute-btn" type="button" class="hud-btn" style="padding:3px 8px;">كتم</button>
+            </div>
+            <p class="chat-note">تعابير محلية فقط (لا تمثل تواصلاً مع لاعب حقيقي عبر الإنترنت). الدردشة الحية تتطلب ربط الخادم.</p>
+            <div id="chat-msgs" class="chat-msgs"></div>
+            <div class="emoji-row">
+              <button type="button" class="emoji-btn" data-quick="😄 ضربة جميلة!">😄 ضربة جميلة!</button>
+              <button type="button" class="emoji-btn" data-quick="👏 أحسنت!">👏 أحسنت!</button>
+              <button type="button" class="emoji-btn" data-quick="🤔 خطة ذكية…">🤔 خطة ذكية…</button>
+              <button type="button" class="emoji-btn" data-quick="😅 يا حظي!">😅 يا حظي!</button>
+              <button type="button" class="emoji-btn" data-quick="❤️">❤️</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- ستارة تمرير الجهاز للّعب المحلي -->
+  <div id="pass-overlay" class="overlay-modal" hidden>
+    <div class="modal-card">
+      <h2 id="pass-title">دور اللاعب التالي</h2>
+      <p style="margin:0;color:var(--ink-muted);">مرّر الجهاز بهدوء دون كشف القطع، ثم اضغط لإظهار قطعك.</p>
+      <button id="reveal-hand-btn" type="button" class="btn btn-primary">أنا مستعد · إظهار قطعي</button>
+    </div>
+  </div>
+
+  <!-- نافذة نهاية الجولة / المباراة -->
+  <div id="round-overlay" class="overlay-modal" hidden>
+    <div class="modal-card">
+      <h2 id="round-title">انتهت الجولة</h2>
+      <p id="round-summary" style="margin:0;color:var(--ink);line-height:1.8;"></p>
+      <p id="round-scores" style="margin:0;color:var(--ink-muted);font-size:0.9rem;"></p>
+      <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:6px;">
+        <button id="next-round-btn" type="button" class="btn btn-primary">الجولة التالية</button>
+        <button id="back-setup-btn" type="button" class="btn">العودة للإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./storage.js"></script>
+  <script src="./domino-ai.js"></script>
+  <script src="./domino.js"></script>
+</body>
+</html>
