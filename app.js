@@ -29,6 +29,11 @@
   const params = new URLSearchParams(window.location.search);
   const isPreviewBirthday = params.get("preview") === "birthday";
 
+  // القوائم المسموحة لإعدادات المظهر المحفوظة محلياً
+  const ALLOWED_THEMES = new Set(["midnight", "ivory", "burgundy", "emerald", "daylight"]);
+  const ALLOWED_FONTS = new Set(["amiri", "ruqaa", "cairo", "tajawal", "marhey"]);
+  const ALLOWED_NUMERALS = new Set(["western", "arabic"]);
+
   // تحميل التفضيلات المحفوظة محلياً لكل زائر
   const defaultPrefs = { ...CFG.defaults };
   let prefs = loadPrefs();
@@ -367,14 +372,32 @@
 
   /* -------------------- تخصيص المظهر وحفظه محلياً -------------------- */
 
+  function clampNumber(value, min, max, fallback) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(n / 5) * 5));
+  }
+
+  function sanitizePrefs(input) {
+    const src = input && typeof input === "object" && !Array.isArray(input) ? input : {};
+    return {
+      theme: ALLOWED_THEMES.has(src.theme) ? src.theme : defaultPrefs.theme,
+      font: ALLOWED_FONTS.has(src.font) ? src.font : defaultPrefs.font,
+      numerals: ALLOWED_NUMERALS.has(src.numerals) ? src.numerals : defaultPrefs.numerals,
+      countdownScale: clampNumber(src.countdownScale, 75, 125, defaultPrefs.countdownScale),
+      quoteScale: clampNumber(src.quoteScale, 80, 135, defaultPrefs.quoteScale),
+      particles: typeof src.particles === "boolean" ? src.particles : Boolean(defaultPrefs.particles)
+    };
+  }
+
   function loadPrefs() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...defaultPrefs };
+      if (!raw) return sanitizePrefs(defaultPrefs);
       const parsed = JSON.parse(raw);
-      return { ...defaultPrefs, ...parsed };
+      return sanitizePrefs(parsed);
     } catch {
-      return { ...defaultPrefs };
+      return sanitizePrefs(defaultPrefs);
     }
   }
 
