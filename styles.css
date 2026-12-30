@@ -233,6 +233,51 @@ body {
   text-decoration: underline;
 }
 
+/* تنقل هادئ في الصفحة الرئيسية */
+.home-quick-nav {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.home-nav-link {
+  text-decoration: none;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 5px 12px;
+  border-radius: 999px;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.home-nav-link:hover,
+.home-nav-link:focus-visible {
+  color: var(--accent);
+  background: var(--accent-soft);
+  outline: none;
+}
+
+@media (max-width: 520px) {
+  .home-quick-nav {
+    top: 14px;
+    right: 14px;
+  }
+  .home-nav-link {
+    font-size: 0.76rem;
+    padding: 4px 10px;
+  }
+}
+
 /* زر الإعدادات */
 .settings-toggle {
   position: fixed;

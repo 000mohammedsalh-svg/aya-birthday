@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="midnight" data-font="amiri">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المناسبات والأحداث الخاصة · آية ومحمد</title>
+  <meta name="description" content="المناسبات والتواريخ الخاصة المستقلة عن الرسائل اليومية، بتوقيت بغداد والموصل." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700&family=Marhey:wght@400;600&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./events.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <nav class="subpage-nav" aria-label="التنقل السريع">
+    <a href="./" class="nav-pill-link">العدّاد الرئيسي</a>
+    <a href="./events.html" class="nav-pill-link is-active" aria-current="page">المناسبات</a>
+    <a href="./games/" class="nav-pill-link">ركن الألعاب</a>
+  </nav>
+
+  <main class="events-shell">
+    <header class="events-header">
+      <h1 class="main-title">المناسبات والأحداث الخاصة</h1>
+      <div class="title-ornament" aria-hidden="true">
+        <span class="ornament-line"></span>
+        <span class="ornament-diamond"></span>
+        <span class="ornament-line"></span>
+      </div>
+      <p class="main-subtitle">قسم مستقل عن الرسائل اليومية · يدعم العدّ التنازلي والتصاعدي بتوقيت بغداد والموصل</p>
+    </header>
+
+    <section id="events-grid" class="events-grid" aria-label="قائمة المناسبات الخاصة"></section>
+
+    <aside class="events-note-card">
+      <h2>عن إدارة المناسبات والرموز السرية</h2>
+      <p>
+        هذا النظام مصمّم ليعمل بشكل مستقل لكل مناسبة (أولوية عرض، تكرار سنوي أو لمرة واحدة، وضع احتفالي أو عدّاد تصاعدي).
+        <strong>لم يتم اختراع أي تاريخ</strong> للمناسبات غير المحدّدة بعد؛ يمكنك إدخال التواريخ الفعلية مباشرةً في <code>events.js</code> الآن،
+        وسيتم ربطها بلوحة الإدارة السحابية الآمنة (وفتح المفاجآت برموز محمية على الخادم) ضمن <strong>المرحلة الثالثة (Supabase)</strong>.
+      </p>
+    </aside>
+  </main>
+
+  <script src="./config.js"></script>
+  <script src="./events.js"></script>
+  <script src="./events-page.js"></script>
+</body>
+</html>
