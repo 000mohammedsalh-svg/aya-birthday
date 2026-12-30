@@ -78,7 +78,12 @@
     { id: "domino_master_5", title: "صاحب الخبرة", desc: "تحقيق 5 انتصارات في الدومينو." },
     { id: "streak_3", title: "سلسلة متألقة", desc: "الفوز في 3 مباريات متتالية." },
     { id: "hard_ai_win", title: "انتصار ذكي", desc: "الفوز على الكمبيوتر بالمستوى الصعب." },
-    { id: "team_win", title: "روح الفريق", desc: "الفوز في مباراة دومينو من 4 لاعبين بنظام الفرق." }
+    { id: "team_win", title: "روح الفريق", desc: "الفوز في مباراة دومينو من 4 لاعبين بنظام الفرق." },
+    { id: "snakes_first_win", title: "بطل السلالم", desc: "الفوز في أول مباراة سلم وثعبان 3D." },
+    { id: "snakes_world_explorer", title: "مستكشف العوالم", desc: "الفوز في عالمين مختلفين من السلم والثعبان." },
+    { id: "snakes_riddle_master", title: "عاشق الألغاز", desc: "إنهاء مباراة في نمط الألغاز العربية." },
+    { id: "snakes_story_lover", title: "رفيق القصة", desc: "إنهاء مباراة في نمط القصة والمفاجآت." },
+    { id: "snakes_veteran_5", title: "مغامر متمرس", desc: "الفوز في 5 مباريات سلم وثعبان 3D." }
   ];
 
   const ALLOWED_TILE_COLORS = new Set(["ivory", "pearl", "walnut", "navy", "rose"]);
@@ -427,20 +432,96 @@
     `.trim();
   }
 
-  window.AyaHubStorage = {
+  function getSnakesPrefs() {
+    const db = load();
+    return Object.assign(
+      { world: "treasure", playMode: "classic", presentation: "cinematic", soundEnabled: true },
+      db.snakesPrefs || {}
+    );
+  }
+
+  function saveSnakesPrefs(prefs) {
+    const db = load();
+    db.snakesPrefs = Object.assign(getSnakesPrefs(), prefs || {});
+    save(db);
+    return db.snakesPrefs;
+  }
+
+  function getAvatars() {
+    const db = load();
+    return db.avatars || DEFAULT_AVATARS;
+  }
+
+  function recordSnakesMatch(info) {
+    const db = load();
+    const profile = db.profiles.find((p) => p.id === db.activeProfileId) || db.profiles[0];
+    if (!profile.stats.snakes) profile.stats.snakes = { played: 0, wins: 0, losses: 0, worldsWon: [] };
+    if (!Array.isArray(profile.stats.snakes.worldsWon)) profile.stats.snakes.worldsWon = [];
+
+    const clientMatchId = info.clientMatchId || uuid();
+    if (!Array.isArray(db.matchHistory)) db.matchHistory = [];
+    if (db.matchHistory.some((m) => m.clientMatchId === clientMatchId)) {
+      return profile;
+    }
+
+    profile.stats.snakes.played += 1;
+    if (info.won) {
+      profile.stats.snakes.wins += 1;
+      if (info.world && !profile.stats.snakes.worldsWon.includes(info.world)) {
+        profile.stats.snakes.worldsWon.push(info.world);
+      }
+    } else {
+      profile.stats.snakes.losses += 1;
+    }
+
+    const unlock = (id) => {
+      if (!profile.achievements.includes(id)) profile.achievements.push(id);
+    };
+    if (profile.stats.snakes.wins >= 1) unlock("snakes_first_win");
+    if (profile.stats.snakes.worldsWon.length >= 2) unlock("snakes_world_explorer");
+    if (profile.stats.snakes.wins >= 5) unlock("snakes_veteran_5");
+    if (info.playMode === "riddles") unlock("snakes_riddle_master");
+    if (info.playMode === "story") unlock("snakes_story_lover");
+
+    const entry = {
+      clientMatchId,
+      game: "snakes",
+      world: info.world || "treasure",
+      playMode: info.playMode || "classic",
+      won: !!info.won,
+      playedAt: new Date().toISOString()
+    };
+    db.matchHistory.unshift(entry);
+    if (db.matchHistory.length > 50) db.matchHistory.length = 50;
+    if (!Array.isArray(db.outbox)) db.outbox = [];
+    db.outbox.push(entry);
+
+    save(db);
+    return profile;
+  }
+
+  const api = {
     DB_KEY,
     ACHIEVEMENTS_CATALOG,
     DEFAULT_DOMINO_PREFS,
     load,
     save,
     getActiveProfile,
+    getAvatars,
     selectAvatar,
     upsertAvatar,
     deleteAvatar,
     saveDominoPrefs,
+    getSnakesPrefs,
+    saveSnakesPrefs,
     recordMatchResult,
+    recordSnakesMatch,
     renderAvatarSvg,
+    renderAvatarSVG: renderAvatarSvg,
     sanitizeAvatar,
     sanitizeDominoPrefs
   };
+
+  window.AyaHubStorage = api;
+  window.AyaStorage = api;
 })();

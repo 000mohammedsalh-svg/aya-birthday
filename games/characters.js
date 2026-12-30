@@ -65,11 +65,41 @@
     updatePreview();
   }
 
+  let use3D = true;
+  let viewer3D = null;
+
   function updatePreview() {
     const clean = store.sanitizeAvatar(readForm());
-    el.preview.innerHTML = store.renderAvatarSvg(clean);
     el.previewName.textContent = clean.name;
+    if (use3D && window.AyaAvatar3D && window.AyaAvatar3D.hasWebGL()) {
+      if (!viewer3D) {
+        viewer3D = window.AyaAvatar3D.createViewer(el.preview, clean, { width: 180, height: 180 });
+      } else {
+        viewer3D.setAvatar(clean);
+      }
+    } else {
+      if (viewer3D) {
+        viewer3D.dispose();
+        viewer3D = null;
+      }
+      el.preview.innerHTML = store.renderAvatarSvg(clean);
+    }
   }
+
+  const toggle3DBtn = document.getElementById("toggle-3d-btn");
+  if (toggle3DBtn) {
+    toggle3DBtn.addEventListener("click", () => {
+      use3D = !use3D;
+      toggle3DBtn.textContent = use3D ? "عرض 2D" : "عرض 3D";
+      updatePreview();
+    });
+  }
+
+  document.querySelectorAll(".anim-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (viewer3D) viewer3D.playAnimation(btn.getAttribute("data-anim"), 2.2);
+    });
+  });
 
   function renderList() {
     const state = store.load();
