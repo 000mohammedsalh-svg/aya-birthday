@@ -2,7 +2,7 @@
  * Service Worker للعمل دون إنترنت (Offline-First PWA)
  * يتيح فتح الصفحة الرئيسية والمناسبات وركن الألعاب ولعبة الدومينو دون اتصال بالإنترنت
  */
-const CACHE_NAME = "aya-hub-offline-v4";
+const CACHE_NAME = "aya-hub-offline-v5";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

@@ -1,8 +1,9 @@
 /**
  * منطق لعبة «لا تضغط!» (Don't Press!)
- * - فصل برمجي صارم بين: ضغط اللاعب ("player_press") | ضغط الشخصية ("character_press") | انتهاء المهلة ("timeout")
+ * - عدّاد زمني يبدأ من 20 ثانية في البداية ويتناقص ببطء مع تقدّم المراحل حتى يثبت على 7 ثوانٍ.
+ * - واجهة واسعة وهادئة دون شخصيات كارتونية، مع شريط وقت بالزاوية وشريط جانبي للمعلومات.
  * - سجل قواعد نشطة يحافظ دائماً على أولوية القاعدة الأقدم عند حدوث تداخل مقصود.
- * - تخزين محلي مستقل لكل نمط (الجولات / غير المحدود) دون المساس بأي مفتاح آخر في الموقع.
+ * - تخزين محلي مستقل لكل نمط (الجولات / غير المحدود).
  */
 (function () {
   "use strict";
@@ -13,8 +14,11 @@
   const ALLOWED_FONTS = new Set(["amiri", "ruqaa", "cairo", "tajawal", "marhey"]);
   const PROMPTS_PER_ROUND = 5;
   const MAX_LIVES = 3;
+  const START_DURATION_MS = 20000; // 20 ثانية في البداية
+  const MIN_DURATION_MS = 7000;    // يثبت على 7 ثوانٍ في المراحل المتقدمة جداً
+  const STEP_REDUCTION_MS = 600;   // تناقص بطيء قدره 0.6 ثانية مع كل مرحلة
 
-  // مزامنة سمة وخط الموقع العام إن وُجدا (قراءة فقط!)
+  // مزامنة سمة وخط الموقع العام إن وُجدا (قراءة فقط)
   try {
     const rawSitePrefs = localStorage.getItem("aya_bday_prefs_v1");
     if (rawSitePrefs) {
@@ -41,21 +45,6 @@
     }
   };
 
-  function loadStore() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredCloneSafe(DEFAULT_STORE);
-      const parsed = JSON.parse(raw);
-      return {
-        rounds: sanitizeStats(parsed && parsed.rounds),
-        endless: sanitizeStats(parsed && parsed.endless),
-        prefs: sanitizePrefs(parsed && parsed.prefs)
-      };
-    } catch {
-      return structuredCloneSafe(DEFAULT_STORE);
-    }
-  }
-
   function structuredCloneSafe(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
@@ -79,6 +68,21 @@
       soundEnabled: typeof p.soundEnabled === "boolean" ? p.soundEnabled : true,
       showRuleHint: typeof p.showRuleHint === "boolean" ? p.showRuleHint : true
     };
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return structuredCloneSafe(DEFAULT_STORE);
+      const parsed = JSON.parse(raw);
+      return {
+        rounds: sanitizeStats(parsed && parsed.rounds),
+        endless: sanitizeStats(parsed && parsed.endless),
+        prefs: sanitizePrefs(parsed && parsed.prefs)
+      };
+    } catch {
+      return structuredCloneSafe(DEFAULT_STORE);
+    }
   }
 
   function saveStore() {
@@ -118,12 +122,16 @@
     press() { playTone(320, 0.09, "triangle", 0.09); },
     good() { playTone(520, 0.1, "sine", 0.08); setTimeout(() => playTone(700, 0.14, "sine", 0.08), 80); },
     bad() { playTone(190, 0.22, "sawtooth", 0.06); },
-    actor() { playTone(430, 0.11, "square", 0.04); setTimeout(() => playTone(360, 0.12, "square", 0.04), 90); },
-    roundWin() { playTone(523, 0.12, "sine", 0.08); setTimeout(() => playTone(659, 0.12, "sine", 0.08), 90); setTimeout(() => playTone(784, 0.2, "sine", 0.08), 180); }
+    roundWin() {
+      playTone(523, 0.12, "sine", 0.08);
+      setTimeout(() => playTone(659, 0.12, "sine", 0.08), 90);
+      setTimeout(() => playTone(784, 0.2, "sine", 0.08), 180);
+    }
   };
 
   // ==================== مراجع العناصر ====================
   const el = {
+    shell: document.getElementById("dp-shell"),
     setup: document.getElementById("dp-setup"),
     play: document.getElementById("dp-play"),
     statRoundsBest: document.getElementById("stat-rounds-best"),
@@ -139,6 +147,7 @@
     hudRound: document.getElementById("hud-round"),
     hudScore: document.getElementById("hud-score"),
     hudLives: document.getElementById("hud-lives"),
+    hudDuration: document.getElementById("hud-duration"),
     rulesCount: document.getElementById("rules-count"),
     toggleSoundBtn: document.getElementById("toggle-sound-btn"),
     quitBtn: document.getElementById("quit-btn"),
@@ -152,9 +161,6 @@
     timerLabel: document.getElementById("timer-label"),
     timerSeconds: document.getElementById("timer-seconds"),
 
-    actor: document.getElementById("actor"),
-    actorBubble: document.getElementById("actor-bubble"),
-    actorSvg: document.getElementById("actor-svg"),
     bigBtn: document.getElementById("big-btn"),
     bigBtnSub: document.getElementById("big-btn-sub"),
     feedbackBar: document.getElementById("feedback-bar"),
@@ -202,7 +208,6 @@
     round: 1,
     promptInRound: 0,
     totalPrompts: 0,
-    // سجل القواعد النشطة: المفتاح ruleKey -> { key, label, action, text, order, conflictedNotes: [] }
     activeRules: new Map(),
     pendingTrapQueue: [],
     usedRuleKeys: new Set(),
@@ -211,10 +216,9 @@
     promptResolved: true,
     timerRaf: null,
     timerStart: 0,
-    timerDuration: 3000,
+    timerDuration: START_DURATION_MS,
+    timerRemainingMs: START_DURATION_MS,
     nextTimer: null,
-    actorTimer: null,
-    actorActionTimer: null,
     toastTimer: null,
     toastFollowTimer: null,
     lastRoastIndex: -1
@@ -242,7 +246,7 @@
     el.bigBtn.style.setProperty("--dp-btn-glow", color.glow);
     el.bigBtn.style.setProperty("--dp-btn-ink", color.ink);
     el.bigBtn.style.setProperty("--dp-btn-size", `${size.px}px`);
-    el.toggleSoundBtn.textContent = store.prefs.soundEnabled ? "🔊 الصوت" : "🔇 مكتوم";
+    el.toggleSoundBtn.textContent = store.prefs.soundEnabled ? "🔊 الصوت مفعّل" : "🔇 الصوت مكتوم";
     el.settingSound.checked = store.prefs.soundEnabled;
     el.settingRuleHint.checked = store.prefs.showRuleHint;
     renderSettingsControls();
@@ -292,41 +296,10 @@
     });
   }
 
-  function buildCharacterSvg(char, mood) {
-    const eyes = mood === "worried"
-      ? `<circle cx="24" cy="30" r="4" fill="#fff"/><circle cx="40" cy="30" r="4" fill="#fff"/><circle cx="24" cy="31" r="2" fill="${char.accent}"/><circle cx="40" cy="31" r="2" fill="${char.accent}"/>`
-      : `<circle cx="24" cy="30" r="3.4" fill="${char.accent}"/><circle cx="40" cy="30" r="3.4" fill="${char.accent}"/><circle cx="25" cy="29" r="1.1" fill="#fff"/><circle cx="41" cy="29" r="1.1" fill="#fff"/>`;
-    const mouth = mood === "cheer"
-      ? `<path d="M24 41 Q32 48 40 41" stroke="${char.accent}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
-      : mood === "worried"
-        ? `<path d="M25 44 Q32 39 39 44" stroke="${char.accent}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`
-        : `<line x1="26" y1="42" x2="38" y2="42" stroke="${char.accent}" stroke-width="2.5" stroke-linecap="round"/>`;
-    const ears = char.id === "cat"
-      ? `<polygon points="14,22 20,6 28,18" fill="${char.body}" stroke="${char.accent}" stroke-width="2"/><polygon points="50,22 44,6 36,18" fill="${char.body}" stroke="${char.accent}" stroke-width="2"/>`
-      : char.id === "bot"
-        ? `<line x1="32" y1="14" x2="32" y2="5" stroke="${char.accent}" stroke-width="2.5"/><circle cx="32" cy="5" r="3.5" fill="${char.cheek}"/>`
-        : "";
-    return `<svg viewBox="0 0 64 64" width="68" height="68" xmlns="http://www.w3.org/2000/svg">${ears}<rect x="12" y="14" width="40" height="40" rx="${char.id === "bot" ? 12 : 20}" fill="${char.body}" stroke="${char.accent}" stroke-width="2.5"/><circle cx="19" cy="38" r="3.5" fill="${char.cheek}" opacity="0.55"/><circle cx="45" cy="38" r="3.5" fill="${char.cheek}" opacity="0.55"/>${eyes}${mouth}</svg>`;
-  }
-
-  function hideActor() {
-    el.actor.className = "dp-actor";
-    el.actorBubble.textContent = "";
-    clearTimeout(state.actorActionTimer);
-  }
-
-  function showActor(char, mood, text, cssClass) {
-    el.actorSvg.innerHTML = buildCharacterSvg(char, mood);
-    el.actorBubble.textContent = text;
-    el.actor.className = `dp-actor ${cssClass}`;
-  }
-
   function clearTimers() {
     if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
     state.timerRaf = null;
     clearTimeout(state.nextTimer);
-    clearTimeout(state.actorTimer);
-    clearTimeout(state.actorActionTimer);
   }
 
   function hideToast() {
@@ -337,7 +310,7 @@
 
   function maybeShowFourthWall() {
     if (!state.active || state.paused || state.totalPrompts < 3) return;
-    if (Math.random() > 0.24) return;
+    if (Math.random() > 0.22) return;
     const msg = pickRandom(DATA.FOURTH_WALL_MESSAGES);
     hideToast();
     el.toastText.textContent = msg.text;
@@ -351,6 +324,12 @@
     state.toastTimer = setTimeout(hideToast, msg.followUp ? 6200 : 4200);
   }
 
+  // ==================== حساب عدّاد الثواني (20 ← 7 تدريجياً ببطء) ====================
+  function computeDurationMs(level) {
+    const raw = START_DURATION_MS - Math.max(0, level - 1) * STEP_REDUCTION_MS;
+    return Math.max(MIN_DURATION_MS, Math.round(raw));
+  }
+
   function updateHud() {
     el.hudMode.textContent = state.mode === "rounds" ? "الجولات" : "غير المحدود";
     el.hudRound.textContent = state.mode === "rounds"
@@ -358,6 +337,7 @@
       : `${state.round}`;
     el.hudScore.textContent = String(state.score);
     el.hudLives.textContent = "❤️".repeat(Math.max(0, state.lives)) + "🖤".repeat(Math.max(0, MAX_LIVES - state.lives));
+    el.hudDuration.textContent = `${(computeDurationMs(state.round) / 1000).toFixed(1).replace(/\.0$/, "")} ث`;
     el.rulesCount.textContent = String(state.activeRules.size);
   }
 
@@ -384,31 +364,16 @@
     }
   }
 
-  // ==================== حساب عدّاد الاستجابة العادل ====================
-  function computeDurationMs(prompt, level) {
-    if (prompt.isSilent) {
-      return Math.max(2400, 3200 - (level - 1) * 90);
-    }
-    const text = prompt.text || "";
-    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-    // زمن قراءة مريح بحسب طول التعليمة + نصف ثانية (500ms) لاتخاذ القرار
-    const baseReadMs = 1200 + words * 280 + text.length * 18;
-    const decisionMarginMs = 500;
-    const difficultyCutMs = Math.min(900, (level - 1) * 110);
-    const total = baseReadMs + decisionMarginMs - difficultyCutMs;
-    return Math.max(1500, Math.min(5400, Math.round(total)));
-  }
-
   // ==================== توليد التعليمة القادمة ====================
   function pickNextPrompt() {
     const level = state.round;
 
-    // 1) في أول جولتين: نضمن بداية واضحة ومضحكة بدون فخاخ مربكة أو شاشات صامتة
+    // 1) بداية واضحة وهادئة: أولاً «اضغط الآن!» ثم «لا تضغط!»
     if (state.totalPrompts === 0) {
-      return Object.assign({}, DATA.INSTRUCTIONS[0]);
+      return Object.assign({}, DATA.INSTRUCTIONS.find((i) => i.id === "s-press-now") || DATA.INSTRUCTIONS[0]);
     }
     if (state.totalPrompts === 1) {
-      return Object.assign({}, DATA.INSTRUCTIONS.find((i) => i.id === "p-shower") || DATA.INSTRUCTIONS[1]);
+      return Object.assign({}, DATA.INSTRUCTIONS.find((i) => i.id === "s-dont-now") || DATA.INSTRUCTIONS[1]);
     }
 
     // 2) تنفيذ فخ مؤجل جاهز إذا حان وقته
@@ -417,7 +382,6 @@
       const trap = state.pendingTrapQueue.splice(readyTrapIdx, 1)[0];
       const pair = DATA.RULE_PAIRS.find((r) => r.key === trap.key);
       if (trap.phase === "conflict") {
-        // تسجل التعليمة المتناقضة كملاحظة فقط — لا تلغي القاعدة الأقدم!
         const existingRule = state.activeRules.get(pair.key);
         if (existingRule) existingRule.conflictedNotes.push(pair.conflict.text);
         state.pendingTrapQueue.push({ key: pair.key, phase: "trigger", dueAt: state.totalPrompts + 2 });
@@ -448,7 +412,7 @@
       }
     }
 
-    // 3) إدخال قاعدة جديدة قابلة للفخاخ المؤجلة من الجولة 2+ (بحد أقصى 4 قواعد نشطة)
+    // 3) إدخال قاعدة جديدة قابلة للفخاخ المؤجلة
     const unusedPairs = DATA.RULE_PAIRS.filter((p) => !state.usedRuleKeys.has(p.key));
     if (state.totalPrompts >= 2 && unusedPairs.length > 0 && Math.random() < (level >= 3 ? 0.24 : 0.16)) {
       const pair = pickRandom(unusedPairs);
@@ -475,10 +439,9 @@
       };
     }
 
-    // 4) اختيار تعليمة متنوعة مع الحفاظ الدائم على المرح والعبثية في كل المستويات
+    // 4) اختيار تعليمة متنوعة مع تجنب التكرار القريب
     let pool = DATA.INSTRUCTIONS.filter((item) => item.minLevel <= Math.max(2, level + 1));
     if (level >= 3) {
-      // نبقي التعليمات العبثية والشخصية والساخرة حاضرة دائماً
       const funPool = pool.filter((item) => ["absurd", "weird", "personal", "sarcastic", "cryptic", "silent"].includes(item.category));
       if (funPool.length && Math.random() < 0.65) {
         pool = funPool;
@@ -495,7 +458,6 @@
   function startGame(mode) {
     clearTimers();
     hideToast();
-    hideActor();
     closeAllModals();
 
     state.mode = mode;
@@ -511,19 +473,21 @@
     state.usedRuleKeys = new Set();
     state.recentIds = [];
     state.promptResolved = true;
+    state.timerDuration = START_DURATION_MS;
+    state.timerRemainingMs = START_DURATION_MS;
 
+    el.shell.classList.add("is-playing");
     el.setup.classList.add("dp-hidden");
     el.play.classList.remove("dp-hidden");
     el.feedbackBar.className = "dp-feedback";
-    el.feedbackBar.textContent = "استعد… ولا تصدق كل ما تقرأ!";
+    el.feedbackBar.textContent = "استعد… خذ وقتك واقرأ التعليمة بوضوح.";
     updateHud();
 
-    state.nextTimer = setTimeout(nextPrompt, 420);
+    state.nextTimer = setTimeout(nextPrompt, 380);
   }
 
   function nextPrompt() {
     if (!state.active || state.paused) return;
-    hideActor();
 
     const prompt = pickNextPrompt();
     state.currentPrompt = prompt;
@@ -547,15 +511,17 @@
     renderCue(prompt.cue);
     updateHud();
 
-    // حساب وتفعيل عدّاد الاستجابة
-    state.timerDuration = computeDurationMs(prompt, state.round);
+    // تفعيل العدّاد من 20 ثانية ويتناقص تدريجياً ببطء حتى 7 ثوانٍ
+    state.timerDuration = computeDurationMs(state.round);
+    state.timerRemainingMs = state.timerDuration;
     state.timerStart = performance.now();
     el.timerFill.classList.remove("is-urgent");
-    el.timerLabel.textContent = prompt.isSilent ? "صمت مريب…" : "عدّاد الاستجابة";
+    el.timerSeconds.classList.remove("is-urgent");
+    el.timerLabel.textContent = prompt.isSilent ? "صمت…" : "الوقت";
+    el.timerFill.style.transform = "scaleX(1)";
+    el.timerSeconds.textContent = `${(state.timerDuration / 1000).toFixed(1)} ث`;
     runTimerLoop();
 
-    // جدولة تدخل الشخصيات العشوائي (لا يؤثر على النقاط إلا وفق المشهد المحدد!)
-    scheduleCharacterEvent(prompt);
     maybeShowFourthWall();
   }
 
@@ -563,14 +529,15 @@
     const step = (now) => {
       if (!state.active || state.paused || state.promptResolved) return;
       const elapsed = now - state.timerStart;
-      const remaining = Math.max(0, state.timerDuration - elapsed);
+      const remaining = Math.max(0, state.timerRemainingMs - elapsed);
       const ratio = remaining / state.timerDuration;
       el.timerFill.style.transform = `scaleX(${ratio})`;
       el.timerSeconds.textContent = `${(remaining / 1000).toFixed(1)} ث`;
-      if (ratio < 0.35) el.timerFill.classList.add("is-urgent");
+      const isUrgent = remaining <= 3500 || ratio < 0.25;
+      el.timerFill.classList.toggle("is-urgent", isUrgent);
+      el.timerSeconds.classList.toggle("is-urgent", isUrgent);
 
       if (remaining <= 0) {
-        // انتهاء المهلة = تُسجَّل تلقائياً على أنها «لا أضغط»
         resolvePrompt("timeout");
         return;
       }
@@ -579,105 +546,62 @@
     state.timerRaf = requestAnimationFrame(step);
   }
 
-  function scheduleCharacterEvent(prompt) {
-    if (state.totalPrompts < 2 || prompt.isRuleNotice) return;
-    if (Math.random() > (state.round >= 3 ? 0.52 : 0.34)) return;
-
-    const char = pickRandom(DATA.CHARACTERS);
-    const delay = Math.max(350, Math.round(state.timerDuration * 0.25));
-
-    state.actorTimer = setTimeout(() => {
-      if (!state.active || state.paused || state.promptResolved) return;
-
-      // على تعليمات "dont": قد تضغط الشخصية بدل اللاعب (المشهد 1) أو تتراجع (المشهد 2)
-      if (prompt.expected === "dont" && !prompt.isSilent) {
-        const roll = Math.random();
-        if (roll < 0.38) {
-          // المشهد الأول: الشخصية تنظر إلى الزر وتضغط بدلاً عن اللاعب — لا يُحتسب خطأ!
-          showActor(char, "worried", `${char.name}: سأقترب قليلاً…`, "is-approaching");
-          sfx.actor();
-          state.actorActionTimer = setTimeout(() => {
-            if (!state.active || state.paused || state.promptResolved) return;
-            showActor(char, "confused", char.lines.press_instead, "is-pressing");
-            el.bigBtn.classList.add("is-pressed");
-            setTimeout(() => el.bigBtn.classList.remove("is-pressed"), 180);
-            resolvePrompt("character_press", char);
-          }, Math.max(480, Math.round(state.timerDuration * 0.28)));
-          return;
-        }
-        if (roll < 0.72) {
-          // المشهد الثاني: تتظاهر بالضغط ثم تتراجع في اللحظة الأخيرة — إذا ضغط اللاعب يُحتسب خطأ!
-          showActor(char, "worried", `${char.name}: سأضغط… لحظة!`, "is-approaching");
-          sfx.actor();
-          state.actorActionTimer = setTimeout(() => {
-            if (!state.active || state.paused || state.promptResolved) return;
-            showActor(char, "cheer", char.lines.fakeout, "is-retreating");
-          }, 520);
-          return;
-        }
+  function pauseGameTimer() {
+    if (state.active && !state.paused) {
+      state.paused = true;
+      if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
+      state.timerRaf = null;
+      if (!state.promptResolved) {
+        const elapsed = performance.now() - state.timerStart;
+        state.timerRemainingMs = Math.max(0, state.timerRemainingMs - elapsed);
       }
-
-      // تدخلات تعبيرية خفيفة لا تغيّر التحكيم
-      const mood = pickRandom(["cheer", "confused", "worried"]);
-      showActor(char, mood, `${char.name}: ${char.lines[mood]}`, "is-visible");
-    }, delay);
+    }
   }
 
   /**
    * التحكيم الصارم حسب مصدر الحدث:
    *  - "player_press": ضغط فعلي من اللاعب
-   *  - "character_press": ضغط من الشخصية المتدخلة (لا يُحتسب ضغطاً من اللاعب أبداً!)
    *  - "timeout": انتهاء المهلة (يُحتسب «لا أضغط»)
    */
-  function resolvePrompt(source, actorChar) {
+  function resolvePrompt(source) {
     if (!state.active || state.promptResolved) return;
     state.promptResolved = true;
     clearTimers();
     el.bigBtn.disabled = true;
 
     const p = state.currentPrompt;
+    const playerAction = source === "player_press" ? "press" : "dont";
+
+    let expected = p.expected;
+    if (p.ruleKey && state.activeRules.has(p.ruleKey)) {
+      expected = state.activeRules.get(p.ruleKey).action;
+    }
+
     let isCorrect = false;
     let feedbackMsg = "";
-    let feedbackKind = "is-good";
 
-    if (source === "character_press") {
-      // لا يُسجل ضغط الشخصية كضغط من اللاعب أبداً ولا يُخصم أي خطأ
+    if (expected === "any") {
       isCorrect = true;
-      feedbackKind = "is-actor";
-      feedbackMsg = `${actorChar ? actorChar.name : "الشخصية"} ضغط بدلاً عنك! لم يُسجّل كضغط منك ولم نخسرك أي نقطة.`;
-      state.score += 10;
-      sfx.actor();
+      feedbackMsg = playerAction === "press" ? (p.pressReply || "اختيار رائع!") : (p.dontReply || "اختيار ذكي!");
+    } else if (playerAction === expected) {
+      isCorrect = true;
+      feedbackMsg = p.winText || "أحسنت!";
     } else {
-      const playerAction = source === "player_press" ? "press" : "dont";
+      isCorrect = false;
+      feedbackMsg = p.loseText || "خطأ! ركّز في المرة القادمة.";
+    }
 
-      // إن كان هناك قاعدة قديمة فعّالة لنفس ruleKey نأخذها دائماً
-      let expected = p.expected;
-      if (p.ruleKey && state.activeRules.has(p.ruleKey)) {
-        expected = state.activeRules.get(p.ruleKey).action;
-      }
-
-      if (expected === "any") {
-        isCorrect = true;
-        feedbackMsg = playerAction === "press" ? (p.pressReply || "اختيار رائع!") : (p.dontReply || "اختيار ذكي!");
-      } else if (playerAction === expected) {
-        isCorrect = true;
-        feedbackMsg = p.winText || "أحسنت!";
-      } else {
-        isCorrect = false;
-        feedbackMsg = p.loseText || "خطأ! ركّز في المرة القادمة.";
-      }
-
-      if (isCorrect) {
-        state.score += 10 + Math.min(15, (state.round - 1) * 2);
-        feedbackKind = "is-good";
-        el.instructionBox.classList.add("is-good");
-        sfx.good();
-      } else {
-        state.lives -= 1;
-        feedbackKind = "is-bad";
-        el.instructionBox.classList.add("is-bad");
-        sfx.bad();
-      }
+    let feedbackKind = "is-good";
+    if (isCorrect) {
+      state.score += 10 + Math.min(15, (state.round - 1) * 2);
+      feedbackKind = "is-good";
+      el.instructionBox.classList.add("is-good");
+      sfx.good();
+    } else {
+      state.lives -= 1;
+      feedbackKind = "is-bad";
+      el.instructionBox.classList.add("is-bad");
+      sfx.bad();
     }
 
     el.feedbackBar.className = `dp-feedback ${feedbackKind}`;
@@ -686,24 +610,21 @@
     state.promptInRound += 1;
     updateHud();
 
-    // التحقق من الخسارة
     if (state.lives <= 0) {
       state.nextTimer = setTimeout(() => finishRun(false), 1200);
       return;
     }
 
-    // في نمط الجولات: بعد إكمال الجولة بنجاح نعرض خيار الانسحاب أو المتابعة
     if (state.promptInRound >= PROMPTS_PER_ROUND) {
       if (state.mode === "rounds") {
-        state.nextTimer = setTimeout(showRoundCompleteModal, 1150);
+        state.nextTimer = setTimeout(showRoundCompleteModal, 1100);
         return;
       }
-      // في غير المحدود: نرفع المستوى تلقائياً
       state.round += 1;
       state.promptInRound = 0;
     }
 
-    const pauseMs = isCorrect ? 1050 : 1450;
+    const pauseMs = isCorrect ? 1000 : 1400;
     state.nextTimer = setTimeout(nextPrompt, pauseMs);
   }
 
@@ -711,13 +632,13 @@
     if (!state.active) return;
     state.paused = true;
     sfx.roundWin();
-    el.roundModalBody.textContent = `أنهيت الجولة ${state.round} بنجاح وبمجموع ${state.score} نقطة! هل تريد الانسحاب وحفظ نتيجتك الحالية أم المتابعة لجولة أصعب وأكثر جنوناً؟`;
+    const nextSec = (computeDurationMs(state.round + 1) / 1000).toFixed(1).replace(/\.0$/, "");
+    el.roundModalBody.textContent = `أنهيت الجولة ${state.round} بنجاح وبمجموع ${state.score} نقطة! الجولة التالية ستكون بمهلة ${nextSec} ثانية.`;
     el.roundModal.classList.add("is-open");
   }
 
   function finishRun(withdrawn) {
     clearTimers();
-    hideActor();
     hideToast();
     state.active = false;
     state.paused = false;
@@ -732,8 +653,8 @@
 
     el.endModalTitle.textContent = withdrawn ? "انسحاب ذكي!" : "انتهت المحاولة";
     el.endModalBody.textContent = withdrawn
-      ? `حفظنا نتيجتك الحالية (${state.score} نقطة)${isNewBest ? " — وهو رقم قياسي جديد!" : "."} قرار حكيم أو جبن استراتيجي، نترك الحكم لك.`
-      : `استنفدت أخطاءك الثلاثة${isNewBest ? "، لكنك سجّلت رقماً قياسياً جديداً!" : ". لا بأس، الزر يسامحك غالباً."}`;
+      ? `حفظنا نتيجتك الحالية (${state.score} نقطة)${isNewBest ? " — وهو رقم قياسي جديد!" : "."}`
+      : `استنفدت أخطاءك الثلاثة${isNewBest ? "، لكنك سجّلت رقماً قياسياً جديداً!" : ". لا بأس، حاول مجدداً بهدوء."}`;
     el.endScore.textContent = String(state.score);
     el.endBest.textContent = String(bucket.best);
     el.endRound.textContent = String(state.round);
@@ -749,10 +670,7 @@
   }
 
   function openRulesModal() {
-    if (state.active && !state.paused) {
-      state.paused = true;
-      if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
-    }
+    pauseGameTimer();
     el.rulesList.textContent = "";
     if (!state.activeRules.size) {
       const p = document.createElement("p");
@@ -777,7 +695,6 @@
     closeAllModals();
     if (state.active && state.paused && !state.promptResolved) {
       state.paused = false;
-      // إعادة تشغيل العدّاد بهدوء بمهلة كافية للقراءة
       state.timerStart = performance.now();
       runTimerLoop();
     } else if (state.active && state.paused) {
@@ -796,7 +713,6 @@
     resolvePrompt("player_press");
   });
 
-  // دعم لوحة المفاتيح (Space / Enter) على الحاسوب
   window.addEventListener("keydown", (e) => {
     if (e.code === "Space" && state.active && !state.paused && !state.promptResolved) {
       e.preventDefault();
@@ -819,10 +735,7 @@
   el.closeRulesBtn.addEventListener("click", resumeFromModal);
 
   const openSettings = () => {
-    if (state.active && !state.paused) {
-      state.paused = true;
-      if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
-    }
+    pauseGameTimer();
     el.settingsModal.classList.add("is-open");
   };
   el.openSettingsSetup.addEventListener("click", openSettings);
@@ -858,9 +771,9 @@
   el.backModesBtn.addEventListener("click", () => {
     closeAllModals();
     clearTimers();
-    hideActor();
     hideToast();
     state.active = false;
+    el.shell.classList.remove("is-playing");
     el.play.classList.add("dp-hidden");
     el.setup.classList.remove("dp-hidden");
     renderSetupStats();

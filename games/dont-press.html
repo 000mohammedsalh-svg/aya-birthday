@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لا تضغط! · ركن الألعاب</title>
-  <meta name="description" content="لعبة لا تضغط! — لعبة خفيفة ومضحكة تختبر الانتباه وسرعة الاستجابة والذاكرة مع شخصيات متدخلة وفخاخ ذكية وتعمل دون إنترنت." />
+  <meta name="description" content="لعبة لا تضغط! — لعبة هادئة وممتعة تختبر الانتباه والذاكرة وسرعة البديهة دون إنترنت." />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <link rel="icon" type="image/svg+xml" href="../icon.svg" />
@@ -27,9 +27,9 @@
     <a href="./dont-press.html" class="nav-pill-link is-active" aria-current="page">لا تضغط!</a>
   </nav>
 
-  <main class="dp-shell">
+  <main id="dp-shell" class="dp-shell">
     <!-- ==================== شاشة البداية واختيار النمط ==================== -->
-    <section id="dp-setup" class="dp-card" aria-label="اختيار نمط لعبة لا تضغط">
+    <section id="dp-setup" class="dp-card dp-setup-card" aria-label="اختيار نمط لعبة لا تضغط">
       <header class="dp-header">
         <h1 class="main-title" style="font-size:clamp(2rem,5vw,3rem);">لا تضغط!</h1>
         <div class="title-ornament" aria-hidden="true">
@@ -37,7 +37,7 @@
           <span class="ornament-diamond"></span>
           <span class="ornament-line"></span>
         </div>
-        <p class="dp-tagline">لعبة خفيفة تختبر انتباهك وصبرك… بينما تحاول إضحاكك وخداعك بوقاحة محترمة. تذكّر دائماً: <strong>القاعدة الأقدم لها الأولوية</strong>.</p>
+        <p class="dp-tagline">لعبة هادئة تختبر تركيزك وذاكرتك… اقرأ التعليمة بانتباه، وتذكّر دائماً: <strong>القاعدة الأقدم لها الأولوية</strong>.</p>
       </header>
 
       <div class="dp-modes-grid">
@@ -46,7 +46,7 @@
             <h2>نمط الجولات</h2>
             <span class="dp-mode-icon" aria-hidden="true">🏁</span>
           </div>
-          <p class="dp-mode-desc">جولات متتابعة (5 تعليمات في كل جولة) تزداد صعوبةً ومرحاً تدريجياً. بعد أي جولة ناجحة يمكنك الانسحاب وحفظ نتيجتك أو المتابعة!</p>
+          <p class="dp-mode-desc">جولات متتابعة (5 تعليمات في كل جولة) يقلّ وقتها تدريجياً من 20 ثانية حتى 7 ثوانٍ. بعد كل جولة يمكنك الانسحاب أو المتابعة.</p>
           <div class="dp-mode-stats" aria-label="سجل نمط الجولات">
             <div class="dp-stat-cell"><strong id="stat-rounds-best">0</strong><span>الأفضل</span></div>
             <div class="dp-stat-cell"><strong id="stat-rounds-last">0</strong><span>الآخر</span></div>
@@ -60,7 +60,7 @@
             <h2>غير المحدود</h2>
             <span class="dp-mode-icon" aria-hidden="true">♾️</span>
           </div>
-          <p class="dp-mode-desc">تستمر بدون سقف للجولات مع تصاعد الصعوبة والفخاخ والمقاطعات الساخرة حتى تستنفد أخطاءك الثلاثة.</p>
+          <p class="dp-mode-desc">تستمر بدون سقف للجولات مع تناقص تدريجي بطيء للمهلة (20 ← 7 ثوانٍ) حتى تستنفد أخطاءك الثلاثة.</p>
           <div class="dp-mode-stats" aria-label="سجل النمط غير المحدود">
             <div class="dp-stat-cell"><strong id="stat-endless-best">0</strong><span>الأفضل</span></div>
             <div class="dp-stat-cell"><strong id="stat-endless-last">0</strong><span>الآخر</span></div>
@@ -78,64 +78,76 @@
       <p class="dp-disclaimer">ملاحظة: جميع الرسائل الساخرة داخل اللعبة للضحك فقط — لا تُجمع أي بيانات ولا يُتّصل بأي خادم خارجي.</p>
     </section>
 
-    <!-- ==================== شاشة اللعب ==================== -->
-    <section id="dp-play" class="dp-card dp-hidden" aria-label="ساحة اللعب">
-      <div class="dp-hud">
-        <div class="dp-hud-chip">
-          <span>النمط</span>
-          <strong id="hud-mode">الجولات</strong>
-        </div>
-        <div class="dp-hud-chip">
-          <span>الجولة / المستوى</span>
-          <strong id="hud-round">1</strong>
-        </div>
-        <div class="dp-hud-chip">
-          <span>النقاط</span>
-          <strong id="hud-score">0</strong>
-        </div>
-        <div class="dp-hud-chip">
-          <span>الأخطاء المتبقية</span>
-          <strong id="hud-lives" class="dp-hearts">❤️❤️❤️</strong>
-        </div>
-      </div>
-
-      <div class="dp-toolbar">
-        <div class="dp-toolbar-group">
-          <button id="open-rules-btn" type="button" class="btn dp-btn-sm">📜 القواعد النشطة (<span id="rules-count">0</span>)</button>
-          <button id="toggle-sound-btn" type="button" class="btn dp-btn-sm">🔊 الصوت</button>
-          <button id="open-settings-btn-play" type="button" class="btn dp-btn-sm">⚙️</button>
-        </div>
-        <button id="quit-btn" type="button" class="btn dp-btn-sm">إنهاء المحاولة</button>
-      </div>
-
-      <div class="dp-stage">
-        <div id="instruction-box" class="dp-instruction-box" role="status" aria-live="polite">
-          <span id="cat-badge" class="dp-cat-badge">بسيطة</span>
-          <span id="rule-tag" class="dp-rule-tag dp-hidden">قاعدة دائمة</span>
-          <p id="instruction-text" class="dp-instruction-text">استعد…</p>
-          <div id="cue-wrap" class="dp-cue-wrap"></div>
+    <!-- ==================== شاشة اللعب الواسعة + الشريط الجانبي ==================== -->
+    <section id="dp-play" class="dp-workspace dp-hidden" aria-label="ساحة اللعب">
+      <!-- الشريط الجانبي للمعلومات والأدوات -->
+      <aside class="dp-sidebar" aria-label="النتيجة ومعلومات اللعب">
+        <div class="dp-sidebar-brand">
+          <h2>لا تضغط!</h2>
+          <span id="hud-mode" class="dp-mode-pill">الجولات</span>
         </div>
 
-        <div class="dp-timer-wrap">
-          <div class="dp-timer-track">
-            <div id="timer-fill" class="dp-timer-fill"></div>
+        <div class="dp-side-stats">
+          <div class="dp-side-stat is-highlight">
+            <span>النتيجة</span>
+            <strong id="hud-score">0</strong>
           </div>
-          <div class="dp-timer-meta">
-            <span id="timer-label">عدّاد الاستجابة</span>
-            <span id="timer-seconds">0.0 ث</span>
+          <div class="dp-side-stat">
+            <span>الأخطاء المتبقية</span>
+            <strong id="hud-lives" class="dp-hearts">❤️❤️❤️</strong>
+          </div>
+          <div class="dp-side-stat">
+            <span>الجولة / المرحلة</span>
+            <strong id="hud-round">1 (1/5)</strong>
+          </div>
+          <div class="dp-side-stat">
+            <span>مهلة الجولة</span>
+            <strong id="hud-duration">20 ث</strong>
           </div>
         </div>
 
-        <div class="dp-arena">
-          <div id="actor" class="dp-actor" aria-hidden="true">
-            <div id="actor-bubble" class="dp-actor-bubble"></div>
-            <div id="actor-svg" class="dp-actor-svg"></div>
-          </div>
-
-          <button id="big-btn" type="button" class="dp-big-btn" aria-label="زر الضغط">
-            <span>اضغطني</span>
-            <small id="big-btn-sub">أو لا تفعل…</small>
+        <div class="dp-side-actions">
+          <button id="open-rules-btn" type="button" class="btn dp-side-btn">
+            <span>📜 القواعد النشطة</span>
+            <span id="rules-count" class="dp-count-badge">0</span>
           </button>
+          <button id="toggle-sound-btn" type="button" class="btn dp-side-btn">🔊 الصوت</button>
+          <button id="open-settings-btn-play" type="button" class="btn dp-side-btn">⚙️ تخصيص الزر</button>
+          <button id="quit-btn" type="button" class="btn dp-side-btn dp-btn-quit">إنهاء المحاولة</button>
+        </div>
+      </aside>
+
+      <!-- الساحة الرئيسية الواسعة: شريط الوقت بالزاوية + التعليمة فوق الزر مباشرة -->
+      <div class="dp-stage-card">
+        <div class="dp-stage-topbar">
+          <div class="dp-stage-badges">
+            <span id="cat-badge" class="dp-cat-badge">بسيطة</span>
+            <span id="rule-tag" class="dp-rule-tag dp-hidden">قاعدة دائمة</span>
+          </div>
+
+          <div class="dp-timer-corner" aria-label="الوقت المتبقي">
+            <div class="dp-timer-meta">
+              <span id="timer-label">الوقت</span>
+              <strong id="timer-seconds">20.0 ث</strong>
+            </div>
+            <div class="dp-timer-track">
+              <div id="timer-fill" class="dp-timer-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dp-center-focus">
+          <div id="instruction-box" class="dp-instruction-box" role="status" aria-live="polite">
+            <p id="instruction-text" class="dp-instruction-text">استعد…</p>
+            <div id="cue-wrap" class="dp-cue-wrap"></div>
+          </div>
+
+          <div class="dp-arena">
+            <button id="big-btn" type="button" class="dp-big-btn" aria-label="زر الضغط">
+              <span>اضغطني</span>
+              <small id="big-btn-sub">أو لا تفعل…</small>
+            </button>
+          </div>
         </div>
 
         <div id="feedback-bar" class="dp-feedback">اضغط إذا طُلب منك، واصمد إذا لم يُطلب!</div>

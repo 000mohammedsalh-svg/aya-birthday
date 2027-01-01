@@ -1,23 +1,28 @@
-/* تنسيقات لعبة «لا تضغط!» — متناسقة مع سمات الموقع الخمس ومصممة للهاتف أولاً */
+/* تنسيقات لعبة «لا تضغط!» — تصميم واسع وهادئ مع شريط جانبي وعدّاد زاوية */
 
 .dp-shell {
   position: relative;
   z-index: 2;
-  width: min(820px, 100%);
+  width: min(860px, 100%);
   margin: 0 auto;
-  padding: 18px clamp(12px, 3vw, 24px) 44px;
+  padding: 18px clamp(12px, 3vw, 28px) 36px;
   display: flex;
   flex-direction: column;
   gap: 18px;
+  transition: width 0.25s ease;
+}
+
+.dp-shell.is-playing {
+  width: min(1320px, 100%);
 }
 
 .dp-card {
   background: var(--surface);
   border: 1px solid var(--surface-border);
-  border-radius: 24px;
+  border-radius: 26px;
   box-shadow: var(--shadow), inset 0 1px 0 var(--surface-highlight);
   backdrop-filter: blur(16px);
-  padding: clamp(18px, 3.6vw, 28px);
+  padding: clamp(20px, 3.6vw, 32px);
 }
 
 .dp-header {
@@ -31,8 +36,8 @@
 .dp-tagline {
   margin: 0;
   color: var(--ink-muted);
-  font-size: clamp(0.92rem, 1.8vw, 1.04rem);
-  max-width: 560px;
+  font-size: clamp(0.94rem, 1.8vw, 1.05rem);
+  max-width: 580px;
 }
 
 /* بطاقات أنماط اللعب */
@@ -40,14 +45,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
 .dp-mode-card {
   background: var(--bg-elevated);
   border: 1px solid var(--surface-border);
   border-radius: 20px;
-  padding: 18px;
+  padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -69,7 +74,7 @@
 .dp-mode-head h2 {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.38rem;
+  font-size: 1.4rem;
 }
 
 .dp-mode-icon {
@@ -110,7 +115,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 18px;
 }
 
 .dp-disclaimer {
@@ -121,184 +126,223 @@
   max-width: 540px;
 }
 
-/* شاشة اللعب */
-.dp-hud {
+/* ==================== مساحة اللعب الواسعة + الشريط الجانبي ==================== */
+.dp-workspace {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+  min-height: clamp(560px, calc(100svh - 122px), 780px);
 }
 
-.dp-hud-chip {
-  padding: 9px 10px;
-  border-radius: 14px;
-  background: var(--bg-elevated);
+/* الشريط الجانبي */
+.dp-sidebar {
+  background: var(--surface);
   border: 1px solid var(--surface-border);
-  text-align: center;
-}
-
-.dp-hud-chip span {
-  display: block;
-  font-size: 0.72rem;
-  color: var(--ink-subtle);
-}
-
-.dp-hud-chip strong {
-  display: block;
-  font-size: 1.08rem;
-  color: var(--ink);
-  margin-top: 2px;
-}
-
-.dp-hearts {
-  letter-spacing: 2px;
-  font-size: 0.98rem !important;
-}
-
-.dp-toolbar {
+  border-radius: 26px;
+  box-shadow: var(--shadow), inset 0 1px 0 var(--surface-highlight);
+  backdrop-filter: blur(16px);
+  padding: 20px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dp-sidebar-brand {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--surface-border);
 }
 
-.dp-toolbar-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.dp-sidebar-brand h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
 }
 
-.dp-btn-sm {
-  padding: 7px 12px;
-  font-size: 0.82rem;
-  border-radius: 10px;
-}
-
-/* منطقة التعليمات */
-.dp-stage {
-  margin-top: 14px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-}
-
-.dp-instruction-box {
-  width: 100%;
-  min-height: 126px;
-  padding: 16px 18px;
-  border-radius: 20px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--surface-border);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 10px;
-  position: relative;
-  overflow: hidden;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
-}
-
-.dp-instruction-box.is-silent {
-  border-style: dashed;
-  opacity: 0.92;
-}
-
-.dp-instruction-box.is-trap {
-  border-color: var(--accent);
-}
-
-.dp-instruction-box.is-good {
-  border-color: #4cb983;
-}
-
-.dp-instruction-box.is-bad {
-  border-color: #d9534f;
-  animation: dp-shake 0.36s ease;
-}
-
-.dp-cat-badge {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  font-size: 0.72rem;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--surface-border);
-  color: var(--ink-muted);
-}
-
-.dp-rule-tag {
-  position: absolute;
-  top: 10px;
-  left: 12px;
-  font-size: 0.72rem;
-  padding: 3px 9px;
+.dp-mode-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
   border-radius: 999px;
   background: var(--accent-soft);
   color: var(--accent);
   border: 1px solid var(--surface-border);
 }
 
-.dp-instruction-text {
-  margin: 14px 0 0;
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 3.8vw, 1.95rem);
-  line-height: 1.5;
-  color: var(--ink);
-  min-height: 1.5em;
+.dp-side-stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
 
-.dp-cue-wrap {
+.dp-side-stat {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--surface-border);
   display: flex;
   align-items: center;
-  justify-content: center;
-  min-height: 44px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
-.dp-cue-emoji {
-  font-size: 2.4rem;
-  animation: dp-pop 0.28s ease;
+.dp-side-stat.is-highlight {
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
-.dp-cue-color {
-  width: 82px;
-  height: 36px;
-  border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
-  animation: dp-pop 0.28s ease;
+.dp-side-stat span {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
 }
 
-.dp-cue-number {
-  font-size: 2rem;
-  font-weight: 700;
-  padding: 2px 20px;
-  border-radius: 14px;
-  background: var(--surface-strong);
-  border: 1px solid var(--accent);
+.dp-side-stat strong {
+  font-size: 1.18rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.dp-side-stat.is-highlight strong {
+  font-size: 1.5rem;
   color: var(--accent);
-  animation: dp-pop 0.28s ease;
 }
 
-/* عدّاد الاستجابة */
-.dp-timer-wrap {
-  width: 100%;
+.dp-hearts {
+  letter-spacing: 3px;
+  font-size: 1.05rem !important;
+}
+
+.dp-side-actions {
+  margin-top: auto;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-border);
+}
+
+.dp-side-btn {
+  width: 100%;
+  justify-content: space-between;
+  padding: 10px 14px;
+  font-size: 0.88rem;
+  border-radius: 12px;
+}
+
+.dp-btn-quit {
+  color: var(--ink-muted);
+  background: transparent;
+}
+
+.dp-btn-quit:hover:not(:disabled) {
+  color: #f49b98;
+  border-color: rgba(217, 83, 79, 0.6);
+}
+
+.dp-count-badge {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+/* الساحة الرئيسية الواسعة */
+.dp-stage-card {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--surface-border);
+  border-radius: 26px;
+  box-shadow: var(--shadow), inset 0 1px 0 var(--surface-highlight);
+  backdrop-filter: blur(16px);
+  padding: clamp(18px, 3vw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.dp-stage-topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 48px;
+}
+
+.dp-stage-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dp-cat-badge {
+  font-size: 0.78rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--surface-border);
+  color: var(--ink-muted);
+}
+
+.dp-rule-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--surface-border);
+}
+
+/* شريط الوقت الأنيق في الزاوية */
+.dp-timer-corner {
+  width: min(210px, 46vw);
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--surface-border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.dp-timer-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.dp-timer-meta strong {
+  font-size: 1rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+
+.dp-timer-meta strong.is-urgent {
+  color: #f08060;
 }
 
 .dp-timer-track {
   width: 100%;
-  height: 10px;
+  height: 7px;
   border-radius: 999px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--surface-border);
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -315,27 +359,108 @@
   background: linear-gradient(90deg, #d94343, #f09052);
 }
 
-.dp-timer-meta {
+/* منطقة التركيز الوسطى: التعليمة فوق الزر مباشرة */
+.dp-center-focus {
+  flex: 1;
   display: flex;
-  justify-content: space-between;
-  font-size: 0.78rem;
-  color: var(--ink-subtle);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4vh, 34px);
+  padding: clamp(8px, 2vh, 22px) 0;
 }
 
-/* ساحة الزر والشخصية المتدخلة */
-.dp-arena {
-  position: relative;
-  width: 100%;
-  min-height: 280px;
+.dp-instruction-box {
+  width: min(760px, 100%);
+  min-height: 92px;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: transparent;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.dp-instruction-box.is-silent {
+  border-style: dashed;
+  border-color: var(--surface-border);
+  opacity: 0.88;
+}
+
+.dp-instruction-box.is-trap {
+  border-color: var(--surface-border);
+  background: var(--accent-soft);
+}
+
+.dp-instruction-box.is-good {
+  border-color: rgba(76, 185, 131, 0.55);
+  background: rgba(76, 185, 131, 0.06);
+}
+
+.dp-instruction-box.is-bad {
+  border-color: rgba(217, 83, 79, 0.65);
+  background: rgba(217, 83, 79, 0.07);
+  animation: dp-shake 0.36s ease;
+}
+
+.dp-instruction-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.65rem, 3.8vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1.48;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.dp-cue-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px 0;
-  overflow: visible;
+  min-height: 10px;
+}
+
+.dp-cue-emoji {
+  font-size: 2.8rem;
+  line-height: 1.1;
+  animation: dp-pop 0.26s ease;
+}
+
+.dp-cue-color {
+  width: 96px;
+  height: 40px;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.38);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  animation: dp-pop 0.26s ease;
+}
+
+.dp-cue-number {
+  font-size: 2.2rem;
+  font-weight: 700;
+  padding: 2px 24px;
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+  animation: dp-pop 0.26s ease;
+}
+
+/* ساحة الزر الهادئة */
+.dp-arena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 0 14px;
 }
 
 .dp-big-btn {
-  --dp-btn-size: 220px;
+  --dp-btn-size: 230px;
   --dp-btn-main: #d94343;
   --dp-btn-dark: #962424;
   --dp-btn-glow: rgba(217, 67, 67, 0.42);
@@ -355,20 +480,18 @@
   color: var(--dp-btn-ink);
   box-shadow:
     0 12px 0 var(--dp-btn-dark),
-    0 20px 42px var(--dp-btn-glow),
+    0 24px 48px var(--dp-btn-glow),
     inset 0 2px 6px rgba(255, 255, 255, 0.28);
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 3vw, 1.75rem);
+  font-size: clamp(1.38rem, 3vw, 1.85rem);
   font-weight: 700;
   transition: transform 0.08s ease, box-shadow 0.08s ease, width 0.25s ease, height 0.25s ease;
-  position: relative;
-  z-index: 2;
 }
 
 .dp-big-btn:hover:not(:disabled) {
@@ -391,76 +514,21 @@
 
 .dp-big-btn small {
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 400;
   opacity: 0.86;
 }
 
-/* الشخصية المتدخلة 2D */
-.dp-actor {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(calc(-50% - 170px)) scale(0.8);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  pointer-events: none;
-  opacity: 0;
-  z-index: 4;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-}
-
-.dp-actor.is-visible {
-  opacity: 1;
-  transform: translateX(calc(-50% - 145px)) scale(1);
-}
-
-.dp-actor.is-approaching {
-  opacity: 1;
-  transform: translateX(calc(-50% - 70px)) scale(1.05);
-}
-
-.dp-actor.is-pressing {
-  opacity: 1;
-  transform: translateX(-50%) translateY(-56px) scale(1.1);
-}
-
-.dp-actor.is-retreating {
-  opacity: 0.9;
-  transform: translateX(calc(-50% - 175px)) rotate(-8deg) scale(0.95);
-}
-
-.dp-actor-bubble {
-  max-width: 175px;
-  padding: 6px 10px;
-  border-radius: 12px;
-  background: var(--surface-strong);
-  border: 1px solid var(--accent);
-  color: var(--ink);
-  font-size: 0.78rem;
-  line-height: 1.4;
-  text-align: center;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
-}
-
-.dp-actor-svg {
-  width: 68px;
-  height: 68px;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
-}
-
-/* شريط التغذية الراجعة والمقاطعات الساخرة */
+/* شريط التغذية الراجعة */
 .dp-feedback {
   width: 100%;
   min-height: 52px;
-  padding: 10px 14px;
+  padding: 11px 16px;
   border-radius: 14px;
   background: var(--bg-elevated);
   border: 1px solid var(--surface-border);
   text-align: center;
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   line-height: 1.55;
   color: var(--ink-muted);
   display: flex;
@@ -480,17 +548,12 @@
   background: rgba(217, 83, 79, 0.08);
 }
 
-.dp-feedback.is-actor {
-  border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
+/* المقاطعة الساخرة العابرة */
 .dp-interruption {
   position: fixed;
   bottom: 18px;
-  right: 18px;
-  max-width: min(340px, calc(100vw - 36px));
+  left: 18px;
+  max-width: min(330px, calc(100vw - 36px));
   padding: 12px 15px;
   border-radius: 16px;
   background: var(--surface-strong);
@@ -515,7 +578,7 @@
   margin-bottom: 3px;
 }
 
-/* النوافذ المنبثقة (القواعد النشطة / الإعدادات / ما بعد الجولة / النهاية) */
+/* النوافذ المنبثقة */
 .dp-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -670,7 +733,7 @@
 }
 
 @keyframes dp-pop {
-  0% { transform: scale(0.84); opacity: 0; }
+  0% { transform: scale(0.86); opacity: 0; }
   100% { transform: scale(1); opacity: 1; }
 }
 
@@ -681,25 +744,54 @@
   70% { transform: translateX(-4px); }
 }
 
-@media (max-width: 640px) {
+/* التجاوب مع الهاتف والأجهزة اللوحية */
+@media (max-width: 900px) {
+  .dp-workspace {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+
+  .dp-stage-card {
+    order: 1;
+    min-height: 470px;
+  }
+
+  .dp-sidebar {
+    order: 2;
+  }
+
+  .dp-side-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dp-side-stat {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 10px;
+  }
+
+  .dp-side-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
   .dp-modes-grid {
     grid-template-columns: 1fr;
   }
-  .dp-hud {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  .dp-timer-corner {
+    width: 155px;
+    padding: 8px 11px;
   }
-  .dp-actor.is-visible {
-    transform: translateX(calc(-50% - 108px)) scale(0.88);
+
+  .dp-instruction-text {
+    font-size: clamp(1.38rem, 6vw, 1.85rem);
   }
-  .dp-actor.is-approaching {
-    transform: translateX(calc(-50% - 58px)) scale(0.92);
-  }
-  .dp-actor.is-pressing {
-    transform: translateX(-50%) translateY(-48px) scale(0.98);
-  }
-  .dp-actor.is-retreating {
-    transform: translateX(calc(-50% - 120px)) rotate(-8deg) scale(0.84);
-  }
+
   .dp-swatch-row {
     grid-template-columns: repeat(2, 1fr);
   }
